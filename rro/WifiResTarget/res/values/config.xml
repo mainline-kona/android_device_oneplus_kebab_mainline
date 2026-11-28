@@ -25,6 +25,8 @@
     <bool name="config_wifiSoftapIeee80211axSupported">true</bool>
     <bool name="config_wifiSoftapHeSuBeamformeeSupported">true</bool>
     <bool name="config_wifiSoftapHeSuBeamformerSupported">true</bool>
+    <bool name="config_wifiSoftapHeMuBeamformerSupported">true</bool>
+    <integer translatable="false" name="config_wifiHardwareSoftapMaxClientCount">32</integer>
 
     <!-- Dual-band (2.4 + 5 GHz) Bridged SoftAP & STA + Bridged SoftAP concurrency -->
     <bool translatable="false" name="config_wifiBridgedSoftApSupported">true</bool>
@@ -39,6 +41,7 @@
     <bool translatable="false" name="config_wifiStaDynamicCountryCodeUpdateSupported">true</bool>
     <bool translatable="false" name="config_wifi_ap_mac_randomization_supported">true</bool>
     <bool translatable="false" name="config_wifi_connected_mac_randomization_supported">true</bool>
+    <bool translatable="false" name="config_wifi_p2p_mac_randomization_supported">true</bool>
 
     <!-- Whether to append a random 4-digit number to the default tethering SSID -->
     <bool translatable="false" name="config_wifi_tether_random_ssid_append">false</bool>
