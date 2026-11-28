@@ -24,10 +24,12 @@ SOONG_CONFIG_qtidisplay_smmu_proxy := false
 SOONG_CONFIG_qtidisplay_ubwcp_headers := false
 
 # Exclude unused CLO downstream NXP HAL repos that depend on proprietary
-# QTI peripheralstate_headers / mink_headers (we use AOSP hardware/nxp/nfc).
+# QTI peripheralstate_headers / mink_headers (we use AOSP hardware/nxp/nfc),
+# and camera-kernel's Soong header genrule (built via Kbuild TARGET_KERNEL_EXT_MODULES).
 PRODUCT_SOURCE_ROOT_DIRS += \
     -vendor/nxp/opensource/halimpl \
-    -vendor/nxp/opensource/libnfc_halimpl_extn
+    -vendor/nxp/opensource/libnfc_halimpl_extn \
+    -vendor/qcom/opensource/camera-kernel
 
 PRODUCT_NAME := kebab_mainline
 PRODUCT_DEVICE := kebab_mainline
