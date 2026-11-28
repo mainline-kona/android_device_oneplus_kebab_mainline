@@ -379,6 +379,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.adb.secure=0 \
     ro.usb.uvc.enabled=true \
+    sys.use_memfd=true \
     log.tag.drmhwc=I
 
 PRODUCT_PRODUCT_PROPERTIES += \
