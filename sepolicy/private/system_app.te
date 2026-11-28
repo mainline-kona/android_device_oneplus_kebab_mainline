@@ -1,0 +1,2 @@
+# Allow Settings (system_app) to access LineageHealth / Charging Control HAL
+hal_client_domain(system_app, hal_lineage_health)
