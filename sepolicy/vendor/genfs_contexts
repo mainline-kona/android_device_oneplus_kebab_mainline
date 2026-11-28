@@ -74,6 +74,7 @@ genfscon sysfs /devices/platform/soc@0/c440000.spmi/spmi-0/0-00/c440000.spmi:pmi
 genfscon sysfs /devices/platform/soc@0/soc@0:fingerprint/wakeup											u:object_r:sysfs_wakeup:s0
 
 # SDX55 raw-IP netdev (mhi_net on IP_HW0): netd sets its MTU via sysfs
+genfscon sysfs /devices/platform/soc@0/1c00000.pcie/pci0000:00/0000:00:00.0/0000:01:00.0/net						u:object_r:sysfs_net:s0
 genfscon sysfs /devices/platform/soc@0/1c10000.pcie/pci0002:00/0002:00:00.0/0002:01:00.0/mhi0/mhi0_IP_HW0/net	u:object_r:sysfs_net:s0
 
 # Linux thermal framework sysfs (/sys/devices/virtual/thermal)
