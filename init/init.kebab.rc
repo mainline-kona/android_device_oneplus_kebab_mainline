@@ -120,12 +120,28 @@ on post-fs-data
     # NFC vendor config state directory
     mkdir /data/vendor/nfc 0770 nfc nfc
     restorecon_recursive /data/vendor/nfc
-    # The X55 probes TFTP at ~11 s, before qcom-common's "boot" action runs.
-    # Create /data/vendor/tmp/tqftpserv here (after installkey /data has set up
-    # FBE in post-fs-data) so tqftpserv can serve /readwrite/ on first boot.
+    # Create /data/vendor/tmp/tqftpserv after installkey /data has set up FBE
+    # in post-fs-data, then start tqftpserv_early BEFORE exposing
+    # /vendor/firmware_mnt/image via firmware_class. That way the external
+    # SDX55 cannot boot sbl1.mbn and probe TFTP before /readwrite/ exists,
+    # even on a clean flash (fastboot -w).
     mkdir /data/vendor/tmp 0755 root root
     mkdir /data/vendor/tmp/tqftpserv 0755 root root
     restorecon_recursive /data/vendor/tmp
+    start vendor.tqftpserv_early
+    # DSP/Venus/X55 firmware is the stock split .mdt/.bNN + sdx55m/sbl1.mbn set
+    # on the modem partition (mounted at /vendor/firmware_mnt by mount_all).
+    write /sys/module/firmware_class/parameters/path /vendor/firmware_mnt/image
+    # Venus loads firmware at probe time (before /vendor was mounted); retry now
+    write /sys/bus/platform/drivers/qcom-venus/bind aa00000.video-codec
+    # pd-mapper reads firmware_class/parameters/path, so start it right after
+    # setting the path (and before kebab_pdready boots SLPI/ADSP/CDSP).
+    start vendor.pd-mapper
+    start vendor.hexagonrpcd-sdsp
+    start vendor.hexagonrpcd-adsp-rootpd
+    # Boot SLPI/ADSP/CDSP once pd-mapper has published PD maps (still before
+    # on boot / class_start hal starts vendor.sensors-mainline).
+    start vendor.kebab_pdready
 
 on post-fs
     mkdir /mnt/vendor/persist/klog 0775 root system
@@ -134,34 +150,11 @@ on post-fs
     mkdir /mnt/vendor/persist/sensors 0775 system system
     mkdir /mnt/vendor/persist/sensors/registry 0775 system system
     mkdir /mnt/vendor/persist/sensors/registry/registry 0775 system system
-    # DSP/Venus firmware is the stock split .mdt/.bNN set on the modem partition
-    # (mounted at /vendor/firmware_mnt by mount_all). The DT asks for "adsp.mdt",
-    # "cdsp.mdt", "slpi.mdt" and "venus.mdt", so point the kernel loader there
-    # before (re)starting the remoteprocs.
-    write /sys/module/firmware_class/parameters/path /vendor/firmware_mnt/image
     # Configure local QRTR node ID before early QRTR services (tqftpserv, pd-mapper)
     # and DSP remoteprocs start.
     exec - root -- /vendor/bin/qrtr-cfg 1
-    # The X55 fetches its MCFG/RF config files over TFTP (QRTR service 4096)
-    # while it boots, a few seconds after sbl1.mbn becomes readable here.
-    # qcom-common only starts tqftpserv at "boot", well after the modem asked
-    # (it then came up with no RF: zero bands, stuck offline), so serve them
-    # from now on. Debug build of the service: every request goes to kmsg.
-    start vendor.tqftpserv_early
-    # Venus loads firmware at probe time (before /vendor was mounted); retry now
-    write /sys/bus/platform/drivers/qcom-venus/bind aa00000.video-codec
-    # pd-mapper and hexagonrpcd must be running before SLPI/ADSP boot in
-    # kebab-pdready.sh so SLPI sensors are ready before class_start hal starts
-    # vendor.sensors-mainline (avoiding 60s of libssc QMI discovery timeouts).
-    start vendor.pd-mapper
-    start vendor.hexagonrpcd-sdsp
-    start vendor.hexagonrpcd-adsp-rootpd
-    # EFS write-back: disabled during bringup to protect mdm1m9kefs* flash partitions
-    # from persistent corruption until modem boot stability is fully proven.
-    write /sys/module/sahara_mdm/parameters/efs_writeback 0
     # Voice audio calibration level 0 (topology bypass to prevent ADSP -5 failures)
     write /sys/module/q6voice/parameters/cal_level 0
-    start vendor.kebab_pdready
     # Load Titan 480 camera kernel module (includes synx) once /vendor/firmware
     # is mounted, wait for ueventd to create all V4L2 subdev nodes, then start
     # the HIDL 2.4 camera provider with libcamhidl_shim.
