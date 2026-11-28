@@ -79,5 +79,5 @@ apexd.config.dm_create.timeout=10000
 # up; a HAL-started second instance fights the RIL one for the PCM (EBUSY).
 vendor.audio.mainline.voice_call_service=
 
-# Camera: expose auxiliary lenses (ultrawide, macro, mono) to Aperture
-vendor.camera.aux.packagelist=org.lineageos.aperture
+# Camera: expose auxiliary lenses (ultrawide, macro, mono) to Aperture and GCam
+vendor.camera.aux.packagelist=org.lineageos.aperture,com.google.android.apps.googlecamera.fishfood

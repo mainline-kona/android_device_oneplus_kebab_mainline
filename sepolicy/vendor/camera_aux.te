@@ -1,0 +1,8 @@
+#
+# Copyright (C) 2026 The PenguinOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Camera.java / CameraManager.java read vendor.camera.aux.packagelist inside
+# client app processes to decide whether to expose auxiliary camera IDs (>= 2).
+get_prop(domain, vendor_camera_aux_prop)
