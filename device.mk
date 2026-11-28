@@ -430,6 +430,7 @@ PRODUCT_PACKAGES += \
     KebabMainlineOPlusSettingsResTarget \
     KebabMainlineOPlusSystemUIResTarget \
     KebabMainlineOplusDozeResTarget \
+    KebabMainlineTelephonyResTarget \
     KebabMainlineWifiResTarget
 
 # Scoped storage

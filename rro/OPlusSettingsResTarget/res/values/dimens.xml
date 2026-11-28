@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Optical UDFPS sensor visual alignment in Settings enrollment (1897 / 2400 ~= 79%) -->
+    <dimen name="fingerprint_dot_radius">8dp</dimen>
+    <item name="fingerprint_sensor_location_fraction_y" type="fraction">80%</item>
+</resources>
