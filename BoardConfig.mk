@@ -116,6 +116,7 @@ TARGET_SCREEN_DENSITY := 450
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
 
 # SELinux
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 include hardware/oplus/sepolicy/mainline/SEPolicy.mk
 -include hardware/samsung-ext/interfaces/sepolicy/SEPolicy.mk
