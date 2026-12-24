@@ -87,11 +87,7 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.allocator-service \
     libqdMetaData
 
-# Install 00-turnip-defaults.conf as /vendor/etc/drirc (vendor_configs_file,
-# readable by all domains under Enforcing SELinux) so tu_emulate_second_queue
-# activates for Android HWUI ("android framework").
 PRODUCT_COPY_FILES += \
-    external/mesa/src/freedreno/vulkan/00-turnip-defaults.conf:$(TARGET_COPY_OUT_VENDOR)/etc/drirc \
     frameworks/native/data/etc/android.hardware.vulkan.compute-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.compute.xml \
     frameworks/native/data/etc/android.hardware.vulkan.level-1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level.xml \
     frameworks/native/data/etc/android.hardware.vulkan.version-1_3.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version.xml \
@@ -324,16 +320,10 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
 
-# Ramdisk fstab for first stage mount
+# Ramdisk fstab for first stage mount (vendor_ramdisk copies come from Android.bp)
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/init/fstab.kebab:$(TARGET_COPY_OUT_RAMDISK)/system/etc/fstab.kebab \
-    $(DEVICE_PATH)/init/fstab.kebab:$(TARGET_COPY_OUT_RAMDISK)/fstab.kebab \
-    $(DEVICE_PATH)/init/fstab.kebab:$(TARGET_COPY_OUT_RAMDISK)/system/etc/fstab.qcom \
-    $(DEVICE_PATH)/init/fstab.kebab:$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom \
-    $(DEVICE_PATH)/init/fstab.kebab:$(TARGET_COPY_OUT_RAMDISK)/system/etc/fstab.default \
-    $(DEVICE_PATH)/init/fstab.kebab:$(TARGET_COPY_OUT_RAMDISK)/fstab.default \
-    $(DEVICE_PATH)/init/init.kebab.rc:$(TARGET_COPY_OUT_RAMDISK)/init.kebab.rc \
-    $(DEVICE_PATH)/init/init.kebab.rc:$(TARGET_COPY_OUT_RAMDISK)/init.qcom.rc
+    $(DEVICE_PATH)/init/init.kebab.rc:$(TARGET_COPY_OUT_RAMDISK)/init.kebab.rc
 
 # Recovery helpers
 PRODUCT_COPY_FILES += \
@@ -379,7 +369,6 @@ PRODUCT_COPY_FILES += \
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.adb.secure=0 \
     ro.usb.uvc.enabled=true \
-    sys.use_memfd=true \
     log.tag.drmhwc=I
 
 PRODUCT_PRODUCT_PROPERTIES += \

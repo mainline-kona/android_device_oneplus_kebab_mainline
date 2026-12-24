@@ -4,19 +4,15 @@
 #
 
 DEVICE_PATH := device/oneplus/kebab_mainline
+USES_DEVICE_ONEPLUS_KEBAB_MAINLINE := true
 
 TARGET_INITIAL_BRINGUP := true
-TARGET_BOARD_PLATFORM := qcom
 TARGET_BOOTLOADER_BOARD_NAME := kona
 TARGET_BOARD_INFO_FILE := $(DEVICE_PATH)/board-info.txt
-TARGET_QCOM_SOC := sm8250
-TARGET_QCOM_SOC_FAMILY := sm8250
-TARGET_GRAPHICS := mesa
 TARGET_GRAPHICS_EGL := mesa
 TARGET_GRAPHICS_VULKAN := mesa
 BOARD_MESA3D_USES_MESON_BUILD := true
 TARGET_FOLLOWS_LATEST_VINTF_TARGET_LEVEL := true
-TARGET_POWER_HAL := perfmgr-lineage
 
 include device/mainline/qcom-common/BoardConfigMainlineQcomCommon.mk
 
@@ -39,14 +35,16 @@ BOARD_MKBOOTIMG_ARGS := \
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_RAMDISK_USE_LZ4 := true
-BOARD_KERNEL_CMDLINE := \
+BOARD_KERNEL_CMDLINE += \
+    $(MAINLINE_COMMON_KERNEL_PARAMS) \
+    $(MAINLINE_COMMON_ANDROIDBOOT_PARAMS) \
+    $(MAINLINE_QCOM_SOC_ANDROIDBOOT_PARAMS) \
     console=ttynull panic=3 oops=panic printk.always_kmsg_dump=1 printk.devkmsg=on \
     arm-smmu.disable_bypass=0 swiotlb=2048 \
     service_locator.enable=1 \
     androidboot.usbcontroller=a600000.usb loop.max_part=7 \
     androidboot.hardware=kebab \
     androidboot.fstab_suffix=kebab \
-    androidboot.boot_devices=soc@0/1d84000.ufshc \
     androidboot.bootdevice=1d84000.ufshc \
     androidboot.vbmeta.device_state=unlocked \
     androidboot.init_fatal_reboot_target=bootloader \
@@ -127,18 +125,11 @@ WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}, {{P2P}, 1}},{{{STA}, 
 
 # QTI Gralloc (hardware/qcom-caf/sm8850/display/hal/gralloc + libqdmetadata)
 # Match stock SM8250 private_handle_t layout (reserved_size) and sm8850 fields
-SOONG_CONFIG_NAMESPACES += qtidisplay
-SOONG_CONFIG_qtidisplay += \
-    default \
-    gralloc4 \
-    gralloc_handle_has_reserved_size \
-    gralloc_handle_has_custom_content_md_reserved_size \
-    gralloc_handle_has_ubwcp_format
-SOONG_CONFIG_qtidisplay_default := true
-SOONG_CONFIG_qtidisplay_gralloc4 := true
-SOONG_CONFIG_qtidisplay_gralloc_handle_has_reserved_size := true
-SOONG_CONFIG_qtidisplay_gralloc_handle_has_custom_content_md_reserved_size := true
-SOONG_CONFIG_qtidisplay_gralloc_handle_has_ubwcp_format := true
+$(call soong_config_set_bool,qtidisplay,default,true)
+$(call soong_config_set_bool,qtidisplay,gralloc4,true)
+$(call soong_config_set_bool,qtidisplay,gralloc_handle_has_reserved_size,true)
+$(call soong_config_set_bool,qtidisplay,gralloc_handle_has_custom_content_md_reserved_size,true)
+$(call soong_config_set_bool,qtidisplay,gralloc_handle_has_ubwcp_format,true)
 
 # VINTF
 DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/configs/manifest_security.xml
