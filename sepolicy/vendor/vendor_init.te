@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 allow vendor_init proc_hung_task:file w_file_perms;
 allow vendor_init proc_sched:file w_file_perms;
 allow vendor_init vendor_camera_data_file:dir create_dir_perms;

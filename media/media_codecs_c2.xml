@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!--
   kebab (SM8250 venus, V4L2 stateful API via external/v4l2_codec2).
   Venus here decodes H.264/HEVC/VP8/VP9 and encodes H.264/HEVC; no secure decode
   (no content protection on mainline), so no .secure entries.

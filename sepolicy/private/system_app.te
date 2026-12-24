@@ -1,2 +1,7 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # Allow Settings (system_app) to access LineageHealth / Charging Control HAL
 hal_client_domain(system_app, hal_lineage_health)

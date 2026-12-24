@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # ADPF updates app threads across per-app MLS categories.
 typeattribute hal_power_default mlstrustedsubject;
 

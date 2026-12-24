@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 allow hal_gnss_default self:qipcrtr_socket create_socket_perms_no_ioctl;
 allow hal_gnss_default vendor_kona_gnss:process signal;
 domain_auto_trans(hal_gnss_default, vendor_kona_gnss_exec, vendor_kona_gnss)

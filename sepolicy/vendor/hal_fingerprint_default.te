@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 allow hal_fingerprint_default dmabuf_system_heap_device:chr_file r_file_perms;
 allow hal_fingerprint_default firmware_mnt_file:dir r_dir_perms;
 allow hal_fingerprint_default firmware_mnt_file:file r_file_perms;

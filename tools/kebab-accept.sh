@@ -1,4 +1,9 @@
 #!/system/bin/sh
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # kebab-accept.sh — on-device acceptance checks for the kebab mainline stack.
 # Run over adb (owner):  adb -H <host> -P <port> shell sh /data/local/tmp/kebab-accept.sh
 # Read-only: it only queries properties, logs and interfaces.

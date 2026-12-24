@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 allow kernel firmware_mnt_file:system firmware_load;
 
 # Allow sahara_mdm (kernel kworker) to serve SDX55 EFS / OEM NV / DDR partitions

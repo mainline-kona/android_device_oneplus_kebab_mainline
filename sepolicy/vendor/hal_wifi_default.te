@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # Pure-nl80211 IWifi AIDL HAL (libwifi-hal-desktop) over ath11k_pci
 allow hal_wifi_default self:capability { net_admin net_raw };
 allow hal_wifi_default self:netlink_generic_socket create_socket_perms_no_ioctl;
