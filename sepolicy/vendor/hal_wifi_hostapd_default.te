@@ -1,5 +1,5 @@
 # Allow hostapd linux_br_get() to readlink /sys/class/net/<iface>/brport/bridge
 # when validating pre-existing bridged SoftAP interfaces (ap_br_wlan1).
+allow hal_wifi_hostapd_default sysfs:lnk_file read;
 allow hal_wifi_hostapd_default sysfs_net:dir r_dir_perms;
 allow hal_wifi_hostapd_default sysfs_net:lnk_file read;
-allow hal_wifi_hostapd_default sysfs:lnk_file read;

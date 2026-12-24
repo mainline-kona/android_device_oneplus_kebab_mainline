@@ -3,5 +3,5 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-allow system_server vendor_proc_last_kmsg:file r_file_perms;
 allow system_server cameraserver:memfd_file { getattr map read write };
+allow system_server vendor_proc_last_kmsg:file r_file_perms;

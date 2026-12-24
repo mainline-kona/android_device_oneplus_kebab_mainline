@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# Goodix optical UDFPS sensor
+/dev/goodix_fp		u:object_r:vendor_goodix_fp_device:s0
+
 # HALs
 /vendor/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.kebab	u:object_r:hal_fingerprint_default_exec:s0
 /vendor/bin/hw/android\.hardware\.gatekeeper@1\.0-service-qti		u:object_r:hal_gatekeeper_default_exec:s0
@@ -38,23 +41,23 @@
 /vendor/bin/qseecomd						u:object_r:tee_exec:s0
 
 # NFC (/dev/nq-nci, /dev/pn553 symlink, and vendor data)
+/data/vendor/nfc(/.*)?		u:object_r:vendor_nfc_data_file:s0
 /dev/nq-nci			u:object_r:nfc_device:s0
 /dev/pn553			u:object_r:nfc_device:s0
-/data/vendor/nfc(/.*)?		u:object_r:vendor_nfc_data_file:s0
 
 # QSEE / QTEE devices and secure storage partition
-/dev/qseecom_bridge						u:object_r:tee_device:s0
-/dev/tee[0-9]+							u:object_r:tee_device:s0
-/dev/sg[0-9]+							u:object_r:vendor_sg_device:s0
-/dev/block/platform/soc@0/1d84000\.ufshc/by-name/ssd		u:object_r:vendor_ssd_block_device:s0
 /dev/block/by-name/ssd						u:object_r:vendor_ssd_block_device:s0
+/dev/block/platform/soc@0/1d84000\.ufshc/by-name/ssd		u:object_r:vendor_ssd_block_device:s0
+/dev/qseecom_bridge						u:object_r:tee_device:s0
+/dev/sg[0-9]+							u:object_r:vendor_sg_device:s0
+/dev/tee[0-9]+							u:object_r:tee_device:s0
 
 # Additional A/B bootloader partitions not in qcom-common sm8250 file_contexts
-/dev/block/platform/soc@0/1d84000\.ufshc/by-name/cmnlib_[ab]		u:object_r:bootloader_block_device:s0
 /dev/block/platform/soc@0/1d84000\.ufshc/by-name/cmnlib64_[ab]		u:object_r:bootloader_block_device:s0
-/dev/block/platform/soc@0/1d84000\.ufshc/by-name/storsec_[ab]		u:object_r:bootloader_block_device:s0
+/dev/block/platform/soc@0/1d84000\.ufshc/by-name/cmnlib_[ab]		u:object_r:bootloader_block_device:s0
 /dev/block/platform/soc@0/1d84000\.ufshc/by-name/logo_[ab]		u:object_r:bootloader_block_device:s0
 /dev/block/platform/soc@0/1d84000\.ufshc/by-name/oem_cust[12]_[ab]	u:object_r:bootloader_block_device:s0
+/dev/block/platform/soc@0/1d84000\.ufshc/by-name/storsec_[ab]		u:object_r:bootloader_block_device:s0
 /dev/block/platform/soc@0/1d84000\.ufshc/by-name/vm-linux_[ab]		u:object_r:bootloader_block_device:s0
 /dev/block/platform/soc@0/1d84000\.ufshc/by-name/vm-system_[ab]		u:object_r:bootloader_block_device:s0
 
@@ -65,26 +68,23 @@
 /dev/block/platform/soc@0/1d84000\.ufshc/by-name/mdm_oem_stanvbk	u:object_r:modem_block_device:s0
 /dev/block/platform/soc@0/1d84000\.ufshc/by-name/mdmddr			u:object_r:modem_block_device:s0
 
-# Goodix optical UDFPS sensor
-/dev/goodix_fp		u:object_r:vendor_goodix_fp_device:s0
-
 # Persist partition subdirectories (match stock OOS xattrs on disk)
 /mnt/vendor/persist/camera(/.*)?			u:object_r:vendor_persist_camera_file:s0
-/mnt/vendor/persist/dual_camera_calibration(/.*)?	u:object_r:vendor_persist_camera_file:s0
 /mnt/vendor/persist/data(/.*)?				u:object_r:vendor_persist_data_file:s0
+/mnt/vendor/persist/dual_camera_calibration(/.*)?	u:object_r:vendor_persist_camera_file:s0
 /mnt/vendor/persist/klog(/.*)?				u:object_r:vendor_persist_klog_file:s0
 
 # Wakeup sources under power_supply and alarmtimer
 /sys/devices/platform/soc@0/9c0000\.geniqup/994000\.i2c/i2c-5/5-005c/power_supply/mp2650-charger/wakeup[0-9]*(/.*)?				u:object_r:sysfs_wakeup:s0
-/sys/devices/platform/soc@0/c440000\.spmi/spmi-0/0-02/c440000\.spmi:pmic@2:typec@1500/power_supply/tcpm-source-psy-c440000\.spmi:pmic@2:typec@1500/wakeup[0-9]*(/.*)?	u:object_r:sysfs_wakeup:s0
 /sys/devices/platform/soc@0/c440000\.spmi/spmi-0/0-00/c440000\.spmi:pmic@0:rtc@6000/rtc/rtc0/alarmtimer\.[0-9]\.auto/wakeup(/.*)?		u:object_r:sysfs_wakeup:s0
+/sys/devices/platform/soc@0/c440000\.spmi/spmi-0/0-02/c440000\.spmi:pmic@2:typec@1500/power_supply/tcpm-source-psy-c440000\.spmi:pmic@2:typec@1500/wakeup[0-9]*(/.*)?	u:object_r:sysfs_wakeup:s0
 
 # Camera (synx fence device, persistent cache, provider@2.4 binary)
-/dev/synx_device		u:object_r:vendor_synx_device:s0
 /data/vendor/camera(/.*)?	u:object_r:vendor_camera_data_file:s0
+/dev/synx_device		u:object_r:vendor_synx_device:s0
 /vendor/bin/hw/android\.hardware\.camera\.provider@2\.4-service_64(\.kebab)?	u:object_r:hal_camera_default_exec:s0
 
 # Telephony (external SDX55 over MHI)
-/vendor/bin/hw/libcuttlefish-rild	u:object_r:rild_exec:s0
 /dev/wwan0at[0-9]+	u:object_r:radio_device:s0
 /dev/wwan0qmi[0-9]+	u:object_r:radio_device:s0
+/vendor/bin/hw/libcuttlefish-rild	u:object_r:rild_exec:s0
