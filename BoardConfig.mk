@@ -127,9 +127,9 @@ WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}, {{P2P}, 1}},{{{STA}, 
 # Match stock SM8250 private_handle_t layout (reserved_size) and sm8850 fields
 $(call soong_config_set_bool,qtidisplay,default,true)
 $(call soong_config_set_bool,qtidisplay,gralloc4,true)
-$(call soong_config_set_bool,qtidisplay,gralloc_handle_has_reserved_size,true)
-$(call soong_config_set_bool,qtidisplay,gralloc_handle_has_custom_content_md_reserved_size,true)
-$(call soong_config_set_bool,qtidisplay,gralloc_handle_has_ubwcp_format,true)
+$(call soong_config_set,qtidisplay,gralloc_handle_has_reserved_size,true)
+$(call soong_config_set,qtidisplay,gralloc_handle_has_custom_content_md_reserved_size,true)
+$(call soong_config_set,qtidisplay,gralloc_handle_has_ubwcp_format,true)
 
 # VINTF
 DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/configs/manifest_security.xml
