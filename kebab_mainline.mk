@@ -15,6 +15,7 @@ $(call inherit-product, device/oneplus/kebab_mainline/device.mk)
 QCOM_SOONG_NAMESPACE := hardware/qcom-caf/sm8850
 
 # Inherit from the Neoteric configuration
+TARGET_MINIMAL_GMS := true
 $(call inherit-product, vendor/neoteric/target/product/neoteric-target.mk)
 
 # Clear downstream QTI display flags set by device/qcom/common/common.mk
