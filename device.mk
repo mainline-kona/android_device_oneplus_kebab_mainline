@@ -113,7 +113,7 @@ PRODUCT_PACKAGES += \
 
 # Thermal: AIDL v3 HAL backed by mainline /sys/class/thermal
 PRODUCT_PACKAGES += \
-    android.hardware.thermal-service.kona
+    android.hardware.thermal-service.mainline
 
 # Health: AIDL v5 HAL (2S bq28z610 normalization, SOH, MP2650 policy, UFS health)
 # + LineageOS Charging Control (true bypass charging via MP2650 CHG_EN=0)
