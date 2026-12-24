@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2026 The PenguinOS Project
+# SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
 # Stock OnePlus 8T (kebab, SM8250) CamX / CHI camera stack over mainline ACK 6.18

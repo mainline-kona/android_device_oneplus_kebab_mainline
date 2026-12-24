@@ -1,4 +1,9 @@
 #!/vendor/bin/sh
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # Gate the DSP (SLPI/ADSP) start on pd-mapper being up: the sensor core needs
 # its protection-domain maps published before it initializes.
 i=0

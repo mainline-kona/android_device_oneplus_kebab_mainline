@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # fingerprint.sysprop
 # module becomes static class (Java) / namespace (C++) for serving API
 module: "android.fingerprint.kebab.FingerprintHalProperties"

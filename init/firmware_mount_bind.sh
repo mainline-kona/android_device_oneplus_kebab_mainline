@@ -1,4 +1,9 @@
 #!/system/bin/sh
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # Multi-Path Remoteproc DSP Firmware Mount, Symlinking & Auto-Boot Script for OnePlus 8T
 echo "[fw_mount] Starting DSP firmware partition mounting & setup..." > /dev/kmsg
 

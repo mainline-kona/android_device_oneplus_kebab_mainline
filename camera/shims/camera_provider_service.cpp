@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The PenguinOS Project
+ * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
  *
  * CameraProvider@2.4 legacy/0 HAL service for OnePlus 8T (kebab, SM8250).

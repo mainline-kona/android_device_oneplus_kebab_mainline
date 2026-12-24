@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The PenguinOS Project
+ * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
  */
 

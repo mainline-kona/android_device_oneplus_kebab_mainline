@@ -1,4 +1,9 @@
 #!/system/bin/sh
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 # Dynamic USB UDC Auto-Binder for OnePlus 8T Recovery
 echo "[usb_bind] Starting USB UDC discovery service..." > /dev/kmsg
 

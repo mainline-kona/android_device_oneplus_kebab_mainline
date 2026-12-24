@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 The PenguinOS Project
+ * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
  *
  * LD_PRELOAD shim for stock OnePlus 8T (SM8250) CamX / CHI running under
