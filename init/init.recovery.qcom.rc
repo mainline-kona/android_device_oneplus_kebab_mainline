@@ -24,6 +24,7 @@ on init
 
 on fs
     wait /dev/block/platform/soc@0/1d84000.ufshc 2
+    rm /dev/block/bootdevice
     symlink /dev/block/platform/soc@0/1d84000.ufshc /dev/block/bootdevice
     symlink /dev/block/platform/soc@0/1d84000.ufshc/by-name /dev/block/by-name
 

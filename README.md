@@ -47,7 +47,7 @@ For non-ACK mainline kernels, see `device/mainline/common/docs/KERNEL_PATCHES.md
 
 ## Known issues
 
-- `TARGET_INITIAL_BRINGUP := true` and `TARGET_ENABLE_SELOGGER := true` remain
-  enabled during active bringup; remove them before release.
+- `TARGET_ENABLE_SELOGGER := true` remains enabled during active bringup;
+  remove it before release.
 - Camera and external SDX55 cellular RIL are under active bringup (see
   [RIL_BRINGUP.md](RIL_BRINGUP.md)).

@@ -6,7 +6,6 @@
 DEVICE_PATH := device/oneplus/kebab_mainline
 USES_DEVICE_ONEPLUS_KEBAB_MAINLINE := true
 
-TARGET_INITIAL_BRINGUP := true
 TARGET_BOOTLOADER_BOARD_NAME := kona
 TARGET_BOARD_INFO_FILE := $(DEVICE_PATH)/board-info.txt
 TARGET_GRAPHICS_EGL := mesa
@@ -35,17 +34,17 @@ BOARD_MKBOOTIMG_ARGS := \
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_RAMDISK_USE_LZ4 := true
+# OnePlus 8T ABL (lk_version=V1.0) reads only the 512-byte boot_img_hdr_v2
+# cmdline field (511 chars + NUL) and ignores extra_cmdline. Keep this list
+# well under 511 bytes so androidboot.hardware/fstab_suffix are never truncated.
 BOARD_KERNEL_CMDLINE += \
-    $(MAINLINE_COMMON_KERNEL_PARAMS) \
-    $(MAINLINE_COMMON_ANDROIDBOOT_PARAMS) \
     $(MAINLINE_QCOM_SOC_ANDROIDBOOT_PARAMS) \
-    console=ttynull panic=3 oops=panic printk.always_kmsg_dump=1 printk.devkmsg=on \
+    log_buf_len=4M panic=3 oops=panic printk.always_kmsg_dump=1 printk.devkmsg=on \
     arm-smmu.disable_bypass=0 swiotlb=2048 \
     service_locator.enable=1 \
     androidboot.usbcontroller=a600000.usb loop.max_part=7 \
     androidboot.hardware=kebab \
     androidboot.fstab_suffix=kebab \
-    androidboot.bootdevice=1d84000.ufshc \
     androidboot.vbmeta.device_state=unlocked \
     androidboot.init_fatal_reboot_target=bootloader \
     msm.separate_gpu_kms=1
