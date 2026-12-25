@@ -13,6 +13,7 @@ PRODUCT_CHECK_PREBUILT_MAX_PAGE_SIZE := false
 PRODUCT_PACKAGES += \
     android.hardware.camera.provider@2.4-impl \
     android.hardware.camera.provider@2.4-service_64.kebab \
+    libqti-perfd-client \
     libOpenCL_cpu
 
 # Vendor compat libraries required by stock CamX / CHI / feature2 / ArcSoft blobs
