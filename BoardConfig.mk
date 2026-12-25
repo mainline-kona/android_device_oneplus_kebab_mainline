@@ -11,7 +11,7 @@ TARGET_BOARD_INFO_FILE := $(DEVICE_PATH)/board-info.txt
 TARGET_GRAPHICS_EGL := mesa
 TARGET_GRAPHICS_VULKAN := mesa
 BOARD_MESA3D_USES_MESON_BUILD := true
-TARGET_FOLLOWS_LATEST_VINTF_TARGET_LEVEL := true
+# Keep VINTF target-level at 7 (manifest_security.xml) for HIDL camera/keymaster/gatekeeper.
 
 include device/mainline/qcom-common/BoardConfigMainlineQcomCommon.mk
 
