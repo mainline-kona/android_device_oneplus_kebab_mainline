@@ -48,6 +48,9 @@ TARGET_CAMERA_PROVIDER_HAL := none
 TARGET_MEDIA_C2_HAL := v4l2_codec2
 TARGET_V4L2_CODEC2_USE_EXAMPLE_CONFIGURATION := false
 
+# Radio HAL: Pure-QMI AIDL v5 Rust APEX over QRTR (com.android.hardware.radio.qmi)
+TARGET_RADIO_HAL := qmi
+
 # Hardware-backed security: stock Qualcomm Keymaster 4.1 + Gatekeeper 1.0 + qseecomd
 # over our open-source external/qcomtee (libQSEEComAPI) + kernel qcom_qseecom_bridge.
 # Keymaster 4.1 and Gatekeeper 1.0 are HIDL HALs, so keep hwservicemanager enabled
@@ -133,16 +136,12 @@ $(call soong_config_set,lineage_health,charging_control_charging_disabled,0)
 $(call soong_config_set_bool,lineage_health,charging_control_supports_toggle,true)
 $(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,true)
 
-# Radio: AIDL v5 RIL (libcuttlefish-rild) + QMI multi-APN data (kona-dataconn)
+# Radio: Pure-QMI AIDL v5 APEX (see TARGET_RADIO_HAL := qmi above)
 # + Open AOSP VoLTE / IMS stack (generic-ims: ImsStack, ImsMedia, Iwlan, QNS, CarrierSettings)
 $(call inherit-product, hardware/lineage/generic-ims/ims.mk)
 
 # Camera: stock OnePlus 8T CamX / CHI over kona-camera-kernel + QTI sm8850 Gralloc
 $(call inherit-product, $(DEVICE_PATH)/camera.mk)
-
-PRODUCT_PACKAGES += \
-    kona-dataconn \
-    libcuttlefish-rild
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.calling.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.calling.xml \
