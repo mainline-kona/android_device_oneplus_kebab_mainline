@@ -5,3 +5,6 @@
 
 allow system_server cameraserver:memfd_file { getattr map read write };
 allow system_server vendor_proc_last_kmsg:file r_file_perms;
+
+dontaudit system_server default_android_service:service_manager find;
+dontaudit system_server vendor_default_prop:file read;
