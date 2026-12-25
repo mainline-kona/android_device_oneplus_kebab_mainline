@@ -122,6 +122,9 @@ include hardware/oplus/sepolicy/mainline/SEPolicy.mk
 BOARD_WLAN_DEVICE := desktop
 WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}, {{P2P}, 1}},{{{STA}, 1}, {{AP_BRIDGED}, 1}}
 
+# Bluetooth Audio (mainline ships no QTI AIDL BT audio provider; allow AOSP provider)
+$(call soong_config_set_bool,android_hardware_bluetooth_audio,allow_aosp_provider,true)
+
 # QTI Gralloc (hardware/qcom-caf/sm8850/display/hal/gralloc + libqdmetadata)
 # Match stock SM8250 private_handle_t layout (reserved_size) and sm8850 fields
 $(call soong_config_set_bool,qtidisplay,default,true)
