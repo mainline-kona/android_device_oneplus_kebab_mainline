@@ -11,12 +11,68 @@ binder_use(vendor_hal_perf_default)
 binder_call(vendor_hal_perf_default, servicemanager)
 add_service(vendor_hal_perf_default, vendor_hal_perf2_service)
 
-# Allow Power HAL and clients to talk to perf2-hal-service
-binder_call(hal_power_default, vendor_hal_perf_default)
-binder_call(vendor_hal_perf_default, hal_power_default)
-allow hal_power_default vendor_hal_perf2_service:service_manager find;
+# Allow system_server, non-isolated apps, and media/graphics/power HALs to call perf2-hal-service
+binder_call({
+    audioserver
+    bluetooth
+    bootanim
+    cameraserver
+    hal_audio_default
+    hal_camera_default
+    hal_graphics_composer_default
+    hal_power_default
+    mediacodec
+    mediaprovider
+    mediaserver
+    network_stack
+    nfc
+    platform_app
+    priv_app
+    radio
+    surfaceflinger
+    system_app
+    system_server
+    untrusted_app_all
+}, vendor_hal_perf_default)
+binder_call(vendor_hal_perf_default, {
+    hal_power_default
+    mediaprovider
+    nfc
+    platform_app
+    priv_app
+    surfaceflinger
+    system_app
+    system_server
+    untrusted_app_all
+})
+allow {
+    audioserver
+    bluetooth
+    bootanim
+    cameraserver
+    hal_audio_default
+    hal_camera_default
+    hal_graphics_composer_default
+    hal_power_default
+    mediacodec
+    mediaprovider
+    mediaserver
+    network_stack
+    nfc
+    platform_app
+    priv_app
+    radio
+    surfaceflinger
+    system_app
+    system_server
+    untrusted_app_all
+} vendor_hal_perf2_service:service_manager find;
 
-# Allow perf2-hal-service to control mainline msm_performance freq_qos & Adreno devfreq
+# Allow perf2-hal-service to read SoC info, display/GPU sysfs, proc, and control mainline nodes
+allow vendor_hal_perf_default vendor_sysfs_soc_info:dir r_dir_perms;
+allow vendor_hal_perf_default vendor_sysfs_soc_info:file r_file_perms;
+allow vendor_hal_perf_default sysfs_gpu:dir r_dir_perms;
+allow vendor_hal_perf_default sysfs_gpu:file r_file_perms;
 allow vendor_hal_perf_default sysfs_devices_system_cpu:dir r_dir_perms;
 allow vendor_hal_perf_default sysfs_devices_system_cpu:file rw_file_perms;
 allow vendor_hal_perf_default vendor_sysfs_msm_perf:dir r_dir_perms;
@@ -27,6 +83,7 @@ allow vendor_hal_perf_default vendor_perf_data_file:dir create_dir_perms;
 allow vendor_hal_perf_default vendor_perf_data_file:file create_file_perms;
 allow vendor_hal_perf_default cgroup:dir r_dir_perms;
 allow vendor_hal_perf_default cgroup:file rw_file_perms;
+allow vendor_hal_perf_default proc:file r_file_perms;
 allow vendor_hal_perf_default proc_stat:file r_file_perms;
 allow vendor_hal_perf_default proc_meminfo:file r_file_perms;
 allow vendor_hal_perf_default self:global_capability_class_set sys_nice;

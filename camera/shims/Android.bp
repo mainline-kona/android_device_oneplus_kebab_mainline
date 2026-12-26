@@ -4,6 +4,13 @@
 //
 
 cc_library_shared {
+    name: "libthermalclient",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["thermal_client_stub.cpp"],
+}
+
+cc_library_shared {
     name: "libcamhidl_shim",
     vendor: true,
     compile_multilib: "64",

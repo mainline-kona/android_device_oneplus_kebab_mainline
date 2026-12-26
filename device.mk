@@ -445,6 +445,9 @@ PRODUCT_COPY_FILES += \
 $(call inherit-product, device/qcom/common/system/perf/qti-perf.mk)
 $(call inherit-product, vendor/qcom/common/vendor/perf/perf-vendor.mk)
 
+PRODUCT_PACKAGES += \
+    libthermalclient
+
 PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.perf-hal.ver=3.0 \
     ro.vendor.extension_library=libqti-perfd-client.so \
