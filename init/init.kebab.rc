@@ -225,6 +225,9 @@ on property:sys.boot_completed=1
     # (especially prime cpu7) to max 2.84 GHz while idle; top-app/ADPF uclamp
     # still handles interactive boosts.
     write /proc/sys/kernel/sched_util_clamp_min_rt_default 0
+    write /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive 1
+    write /dev/cpuctl/foreground/cpu.uclamp.latency_sensitive 1
+    write /dev/cpuctl/foreground_window/cpu.uclamp.latency_sensitive 1
     write /dev/cpuset/system-background/cpus 0-3
     # Lower GPU devfreq polling interval (50ms -> 10ms) for faster ramp-up on UI bursts
     write /sys/class/devfreq/3d00000.gpu/polling_interval 10
