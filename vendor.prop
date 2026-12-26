@@ -19,7 +19,7 @@ debug.sf.enable_adpf_cpu_hint=true
 debug.hwui.use_hint_manager=true
 
 # 120 Hz SurfaceFlinger frame pacing (8.33 ms VSYNC period)
-debug.sf.use_phase_offsets_as_duration=1
+debug.sf.use_phase_offsets_as_durations=1
 debug.sf.late.sf.duration=5000000
 debug.sf.late.app.duration=11000000
 debug.sf.early.sf.duration=6000000
