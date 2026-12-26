@@ -26,9 +26,10 @@ binder_call({
     mediaserver
     network_stack
     nfc
-    platform_app
-    priv_app
+    platform_app_all
+    priv_app_all
     radio
+    secure_element
     surfaceflinger
     system_app
     system_server
@@ -38,8 +39,9 @@ binder_call(vendor_hal_perf_default, {
     hal_power_default
     mediaprovider
     nfc
-    platform_app
-    priv_app
+    platform_app_all
+    priv_app_all
+    secure_element
     surfaceflinger
     system_app
     system_server
@@ -59,9 +61,10 @@ allow {
     mediaserver
     network_stack
     nfc
-    platform_app
-    priv_app
+    platform_app_all
+    priv_app_all
     radio
+    secure_element
     surfaceflinger
     system_app
     system_server

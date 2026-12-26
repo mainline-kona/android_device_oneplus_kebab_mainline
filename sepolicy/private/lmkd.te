@@ -1,0 +1,7 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Allow lmkd to read hwservicemanager.ready when PRODUCT_HIDL_ENABLED is true
+get_prop(lmkd, hwservicemanager_prop)
