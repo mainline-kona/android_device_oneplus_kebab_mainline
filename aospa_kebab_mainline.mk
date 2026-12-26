@@ -29,8 +29,19 @@ SOONG_CONFIG_qtidisplay_ubwcp_headers := false
 # Soong header genrule (built via Kbuild TARGET_KERNEL_EXT_MODULES).
 PRODUCT_SOURCE_ROOT_DIRS += \
     -hardware/lineage/interfaces/health \
+    -vendor/qcom/common/vendor/adreno \
+    -vendor/qcom/common/vendor/alarm \
+    -vendor/qcom/common/vendor/charging \
     -vendor/qcom/common/vendor/display \
+    -vendor/qcom/common/vendor/dsprpcd \
     -vendor/qcom/common/vendor/gps-legacy \
+    -vendor/qcom/common/vendor/keymaster \
+    -vendor/qcom/common/vendor/media \
+    -vendor/qcom/common/vendor/nfc \
+    -vendor/qcom/common/vendor/qseecomd \
+    -vendor/qcom/common/vendor/qseecomd-legacy \
+    -vendor/qcom/common/vendor/wlan \
+    -vendor/qcom/common/vendor/wlan-legacy \
     -vendor/qcom/opensource/camera-kernel \
     -vendor/qcom/opensource/data-ipa-cfg-mgr \
     -vendor/qcom/opensource/data-ipa-cfg-mgr-legacy \
