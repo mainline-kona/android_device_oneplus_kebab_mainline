@@ -15,6 +15,7 @@ $(call inherit-product, device/oneplus/kebab_mainline/device.mk)
 QCOM_SOONG_NAMESPACE := hardware/qcom-caf/sm8850
 
 # Inherit from the AOSPA / ArcvelleOS configuration
+TARGET_MINIMAL_GMS := true
 $(call inherit-product, vendor/aospa/target/product/aospa-target.mk)
 
 # Clear downstream QTI display flags set by device/qcom/common/common.mk
