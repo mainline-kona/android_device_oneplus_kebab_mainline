@@ -434,5 +434,4 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/oplus \
     hardware/mainline/common \
     external/mainline-hw-deps \
-    hardware/qcom-caf/sm8850 \
-    vendor/qcom/opensource/commonsys-intf/display
+    hardware/qcom-caf/sm8850
