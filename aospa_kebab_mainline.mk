@@ -24,10 +24,13 @@ SOONG_CONFIG_qtidisplay_drmpp := false
 SOONG_CONFIG_qtidisplay_smmu_proxy := false
 SOONG_CONFIG_qtidisplay_ubwcp_headers := false
 
-# Exclude duplicate Lineage health HAL (provided by vendor/aospa/interfaces/health)
-# and camera-kernel's Soong header genrule (built via Kbuild TARGET_KERNEL_EXT_MODULES).
+# Exclude duplicate Lineage health HAL (provided by vendor/aospa/interfaces/health),
+# unused CLO vendor/qcom/common display/gps-legacy modules, and camera-kernel's
+# Soong header genrule (built via Kbuild TARGET_KERNEL_EXT_MODULES).
 PRODUCT_SOURCE_ROOT_DIRS += \
     -hardware/lineage/interfaces/health \
+    -vendor/qcom/common/vendor/display \
+    -vendor/qcom/common/vendor/gps-legacy \
     -vendor/qcom/opensource/camera-kernel
 
 PRODUCT_NAME := aospa_kebab_mainline
