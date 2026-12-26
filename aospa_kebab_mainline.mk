@@ -31,7 +31,12 @@ PRODUCT_SOURCE_ROOT_DIRS += \
     -hardware/lineage/interfaces/health \
     -vendor/qcom/common/vendor/display \
     -vendor/qcom/common/vendor/gps-legacy \
-    -vendor/qcom/opensource/camera-kernel
+    -vendor/qcom/opensource/camera-kernel \
+    -vendor/qcom/opensource/data-ipa-cfg-mgr \
+    -vendor/qcom/opensource/data-ipa-cfg-mgr-legacy \
+    -vendor/qcom/opensource/dataservices \
+    -vendor/qcom/opensource/recovery-ext \
+    -vendor/qcom/opensource/thermal-hal
 
 PRODUCT_NAME := aospa_kebab_mainline
 PRODUCT_DEVICE := kebab_mainline
