@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <string>
@@ -214,11 +215,18 @@ cl_int clGetDeviceInfo(cl_device_id, cl_device_info param, size_t valueSize, voi
             return num(static_cast<size_t>(4096));
         case CL_DEVICE_EXT_MEM_PADDING_IN_BYTES_QCOM:
             return num(static_cast<size_t>(0));
+        case CL_DEVICE_SVM_CAPABILITIES:
+            return num(static_cast<cl_device_svm_capabilities>(
+                    CL_DEVICE_SVM_COARSE_GRAIN_BUFFER | CL_DEVICE_SVM_FINE_GRAIN_BUFFER));
         default:
             if (value) memset(value, 0, valueSize);
             if (sizeRet) *sizeRet = valueSize;
             return CL_SUCCESS;
     }
+}
+
+cl_int clReleaseDevice(cl_device_id) {
+    return CL_SUCCESS;
 }
 
 cl_context clCreateContext(const cl_context_properties*, cl_uint, const cl_device_id*,
@@ -337,6 +345,30 @@ cl_int clSetKernelArg(cl_kernel k, cl_uint index, size_t size, const void* value
     else a.bytes.assign(size, 0);
     k->args[index] = std::move(a);
     return CL_SUCCESS;
+}
+
+cl_int clSetKernelArgSVMPointer(cl_kernel k, cl_uint index, const void* argValue) {
+    if (!valid(k)) return CL_INVALID_KERNEL;
+    return clSetKernelArg(k, index, sizeof(argValue), &argValue);
+}
+
+void* clSVMAlloc(cl_context, cl_svm_mem_flags, size_t size, cl_uint alignment) {
+    if (size == 0) return nullptr;
+    size_t align = alignment ? static_cast<size_t>(alignment) : 16;
+    if (align < sizeof(void*)) align = sizeof(void*);
+    if ((align & (align - 1)) != 0) {
+        size_t pow2 = sizeof(void*);
+        while (pow2 < align) pow2 <<= 1;
+        align = pow2;
+    }
+    void* ptr = nullptr;
+    if (posix_memalign(&ptr, align, size) != 0) return nullptr;
+    memset(ptr, 0, size);
+    return ptr;
+}
+
+void clSVMFree(cl_context, void* svmPointer) {
+    free(svmPointer);
 }
 
 cl_mem clCreateBuffer(cl_context, cl_mem_flags flags, size_t size, void* hostPtr, cl_int* err) {
@@ -664,6 +696,58 @@ cl_int clEnqueueCopyBuffer(cl_command_queue, cl_mem src, cl_mem dst, size_t srcO
                            size_t dstOffset, size_t size, cl_uint, const cl_event*,
                            cl_event* event) {
     memcpy(dst->base + dstOffset, src->base + srcOffset, size);
+    if (event) *event = new _cl_event();
+    return CL_SUCCESS;
+}
+
+cl_int clEnqueueReadBuffer(cl_command_queue, cl_mem buffer, cl_bool, size_t offset, size_t size,
+                           void* ptr, cl_uint, const cl_event*, cl_event* event) {
+    if (!valid(buffer) || !buffer->base) return CL_INVALID_MEM_OBJECT;
+    if (!ptr || offset + size > buffer->size) return CL_INVALID_VALUE;
+    memcpy(ptr, buffer->base + offset, size);
+    if (event) *event = new _cl_event();
+    return CL_SUCCESS;
+}
+
+cl_int clEnqueueWriteBuffer(cl_command_queue, cl_mem buffer, cl_bool, size_t offset, size_t size,
+                            const void* ptr, cl_uint, const cl_event*, cl_event* event) {
+    if (!valid(buffer) || !buffer->base) return CL_INVALID_MEM_OBJECT;
+    if (!ptr || offset + size > buffer->size) return CL_INVALID_VALUE;
+    memcpy(buffer->base + offset, ptr, size);
+    if (event) *event = new _cl_event();
+    return CL_SUCCESS;
+}
+
+void* clEnqueueMapImage(cl_command_queue, cl_mem image, cl_bool, cl_map_flags, const size_t* origin,
+                        const size_t*, size_t* imageRowPitch, size_t* imageSlicePitch, cl_uint,
+                        const cl_event*, cl_event* event, cl_int* err) {
+    if (!valid(image) || !image->base) {
+        if (err) *err = CL_INVALID_MEM_OBJECT;
+        return nullptr;
+    }
+    const size_t x = origin ? origin[0] : 0;
+    const size_t y = origin ? origin[1] : 0;
+    if (imageRowPitch) *imageRowPitch = image->rowPitch;
+    if (imageSlicePitch) *imageSlicePitch = image->rowPitch * image->height;
+    if (event) *event = new _cl_event();
+    if (err) *err = CL_SUCCESS;
+    return image->base + y * image->rowPitch + x * image->channels * image->channelBytes;
+}
+
+cl_int clEnqueueUnmapMemObject(cl_command_queue, cl_mem memobj, void*, cl_uint, const cl_event*,
+                               cl_event* event) {
+    if (!valid(memobj)) return CL_INVALID_MEM_OBJECT;
+    if (event) *event = new _cl_event();
+    return CL_SUCCESS;
+}
+
+cl_int clEnqueueSVMMap(cl_command_queue, cl_bool, cl_map_flags, void*, size_t, cl_uint,
+                       const cl_event*, cl_event* event) {
+    if (event) *event = new _cl_event();
+    return CL_SUCCESS;
+}
+
+cl_int clEnqueueSVMUnmap(cl_command_queue, void*, cl_uint, const cl_event*, cl_event* event) {
     if (event) *event = new _cl_event();
     return CL_SUCCESS;
 }
