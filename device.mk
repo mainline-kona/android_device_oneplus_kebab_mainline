@@ -15,10 +15,8 @@ TARGET_SENSORS_HAL := mainline
 # via hardware/oplus/aidl/vibrator/richtap (replaces optional vibrator-hal_mainline APEX).
 TARGET_VIBRATOR_HAL := richtap
 
-# Power: LineageOS libperfmgr AIDL HAL with ADPF + mainline cpufreq/devfreq/uclamp powerhint.json
-# + hardware/oplus power-ext-oplus for Mode::DOUBLE_TAP_TO_WAKE
-TARGET_POWER_HAL := perfmgr-lineage
-$(call soong_config_set,power_libperfmgr,mode_extension_lib,//hardware/oplus:power-ext-oplus)
+# Power: ArcvelleOS QTI Power HAL (AIDL v6 + Laminar) + QTI Perf 3.0
+TARGET_POWER_HAL := none
 
 TARGET_BOARD_PLATFORM := qcom
 TARGET_QCOM_SOC := sm8250
@@ -435,3 +433,22 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/mainline/common \
     external/mainline-hw-deps \
     hardware/qcom-caf/sm8850
+
+# QTI Power HAL (AIDL v6 + Laminar) & QTI Perf 3.0 (mainline SM8250/kona mapping)
+$(call inherit-product, vendor/qcom/opensource/power/power-vendor-product.mk)
+PRODUCT_COPY_FILES += \
+    vendor/qcom/opensource/power/config/kona/powerhint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.xml \
+    $(DEVICE_PATH)/configs/perf/targetresourceconfigs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/perf/targetresourceconfigs.xml \
+    $(call find-copy-subdir-files,*,device/qcom/common/vendor/perf/configs/common,$(TARGET_COPY_OUT_VENDOR)/etc) \
+    $(call find-copy-subdir-files,*,device/qcom/common/vendor/perf/configs/kona,$(TARGET_COPY_OUT_VENDOR)/etc)
+
+$(call inherit-product, device/qcom/common/system/perf/qti-perf.mk)
+$(call inherit-product, vendor/qcom/common/vendor/perf/perf-vendor.mk)
+
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.vendor.perf-hal.ver=3.0 \
+    ro.vendor.extension_library=libqti-perfd-client.so \
+    ro.vendor.perf.scroll_opt=true \
+    ro.vendor.qspm.enable=true \
+    vendor.perf.framepacing.enable=1 \
+    log.tag.vendor.qti.hardware.servicetrackeraidl-service=E

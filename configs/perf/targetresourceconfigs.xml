@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mainline ACK 6.18 SM8250 (kona) resource mapping for QTI perf-hal (perf2-service).
+  Maps active boosts to mainline-native sysfs/devfreq/pm_qos/cpuset nodes and
+  disables downstream-only WALT, lpm_levels, bw_hwmon, memlat, and KGSL nodes.
+-->
+<ResourceConfigs>
+    <PerfResources>
+
+        <!-- Power collapse (Major 0x1): keep 0x0 (/dev/cpu_dma_latency), disable lpm_levels -->
+        <Config MajorValue="0x1" MinorValue="0x1" Supported="no" />
+        <Config MajorValue="0x1" MinorValue="0x2" Supported="no" />
+        <Config MajorValue="0x1" MinorValue="0x3" Supported="no" />
+        <Config MajorValue="0x1" MinorValue="0x4" Supported="no" />
+        <Config MajorValue="0x1" MinorValue="0x5" Supported="no" />
+
+        <!-- CPUFREQ (Major 0x2): keep 0x0/0x1 (/sys/module/msm_performance/parameters/cpu_{min,max}_freq) -->
+        <Config MajorValue="0x2" MinorValue="0x2" Supported="no" />
+        <Config MajorValue="0x2" MinorValue="0x3" Supported="no" />
+        <Config MajorValue="0x2" MinorValue="0x4" Supported="no" />
+
+        <!-- Sched (Major 0x3): keep 0xF..0x12 (/dev/cpuset/*/cpus), disable WALT/schedtune -->
+        <Config MajorValue="0x3" MinorValue="0x0" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x1" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x2" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x3" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x4" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x5" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x6" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x7" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x8" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x9" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0xA" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0xB" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0xC" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0xD" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0xE" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x13" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x14" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x15" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x16" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x17" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x18" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x19" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x1A" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x1B" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x1C" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x1D" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x1E" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x20" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x34" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x38" Supported="no" />
+
+        <!-- Core-ctl / interactive / schedutil downstream knobs (Major 0x4, 0x5) -->
+        <Config MajorValue="0x5" MinorValue="0x14" Supported="no" />
+        <Config MajorValue="0x5" MinorValue="0x15" Supported="no" />
+        <Config MajorValue="0x5" MinorValue="0x16" Supported="no" />
+
+        <!-- Downstream cpubw bw_hwmon (Major 0x6) -->
+        <Config MajorValue="0x6" MinorValue="0x0" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x1" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x2" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x4" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x5" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x6" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x7" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x8" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x9" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0xA" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0xB" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0xC" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0xD" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0xE" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0xF" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x10" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x11" Supported="no" />
+        <Config MajorValue="0x6" MinorValue="0x12" Supported="no" />
+
+        <!-- GPU (Major 0xA): map min/max freq to mainline Adreno devfreq, disable legacy KGSL -->
+        <Config MajorValue="0xA" MinorValue="0x0" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0x1" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0x2" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0x3" Node="/sys/class/devfreq/3d00000.gpu/min_freq" />
+        <Config MajorValue="0xA" MinorValue="0x4" Node="/sys/class/devfreq/3d00000.gpu/max_freq" />
+        <Config MajorValue="0xA" MinorValue="0x5" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0x6" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0x8" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0x9" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0xA" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0xB" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0xC" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0xD" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0xE" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0xF" Supported="no" />
+        <Config MajorValue="0xA" MinorValue="0x10" Supported="no" />
+
+        <!-- Misc (Major 0xB): disable downstream cpu_boost/walt/dynpf -->
+        <Config MajorValue="0xB" MinorValue="0x2" Supported="no" />
+        <Config MajorValue="0xB" MinorValue="0x3" Supported="no" />
+        <Config MajorValue="0xB" MinorValue="0x6" Supported="no" />
+        <Config MajorValue="0xB" MinorValue="0xC" Supported="no" />
+        <Config MajorValue="0xB" MinorValue="0x10" Supported="no" />
+
+        <!-- Downstream llcbw/memlat/bus_dcvs (Major 0xC, 0xD, 0xF) -->
+        <Config MajorValue="0xC" MinorValue="0x0" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0x1" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0x3" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0x4" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0x5" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0x6" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0x7" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0x8" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0x9" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0xA" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0xB" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0xC" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0xD" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0xE" Supported="no" />
+        <Config MajorValue="0xD" MinorValue="0x0" Supported="no" />
+        <Config MajorValue="0xD" MinorValue="0x1" Supported="no" />
+        <Config MajorValue="0xD" MinorValue="0x2" Supported="no" />
+        <Config MajorValue="0xD" MinorValue="0x3" Supported="no" />
+        <Config MajorValue="0xD" MinorValue="0x4" Supported="no" />
+        <Config MajorValue="0xD" MinorValue="0x26" Supported="no" />
+        <Config MajorValue="0xD" MinorValue="0x27" Supported="no" />
+        <Config MajorValue="0xD" MinorValue="0x28" Supported="no" />
+        <Config MajorValue="0xD" MinorValue="0x29" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x0" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x1" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x2" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x3" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x4" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x5" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x6" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x7" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x8" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0x9" Supported="no" />
+        <Config MajorValue="0xF" MinorValue="0xA" Supported="no" />
+
+    </PerfResources>
+</ResourceConfigs>

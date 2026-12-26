@@ -14,8 +14,11 @@
 /vendor/bin/hw/android\.hardware\.keymaster@4\.1-service-qti		u:object_r:hal_keymaster_default_exec:s0
 /vendor/bin/hw/android\.hardware\.light-service\.lineage	u:object_r:hal_light_default_exec:s0
 /vendor/bin/hw/android\.hardware\.nfc2-service\.nxp		u:object_r:hal_nfc_default_exec:s0
+/vendor/bin/hw/android\.hardware\.power-service			u:object_r:hal_power_default_exec:s0
 /vendor/bin/hw/android\.hardware\.thermal-service\.mainline		u:object_r:hal_thermal_default_exec:s0
 /vendor/bin/hw/vendor\.qti\.hardware\.display\.allocator-service	u:object_r:hal_graphics_allocator_default_exec:s0
+/vendor/bin/hw/vendor\.qti\.hardware\.perf2-hal-service		u:object_r:vendor_hal_perf_default_exec:s0
+/data/vendor/perfd(/.*)?					u:object_r:vendor_perf_data_file:s0
 
 # QTI Gralloc IMapper 5 SP-HAL and transitive vendor libraries (loaded by all graphic clients)
 /vendor/lib(64)?/hw/mapper\.qti\.so				u:object_r:same_process_hal_file:s0

@@ -4,13 +4,6 @@
 //
 
 cc_library_shared {
-    name: "libqti-perfd-client",
-    vendor: true,
-    compile_multilib: "64",
-    srcs: ["qti_perfd_client_stub.cpp"],
-}
-
-cc_library_shared {
     name: "libcamhidl_shim",
     vendor: true,
     compile_multilib: "64",

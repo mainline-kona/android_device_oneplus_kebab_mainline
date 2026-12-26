@@ -228,9 +228,25 @@ on property:sys.boot_completed=1
     write /dev/cpuset/system-background/cpus 0-3
     # Lower GPU devfreq polling interval (50ms -> 10ms) for faster ramp-up on UI bursts
     write /sys/class/devfreq/3d00000.gpu/polling_interval 10
+    # Permissions for QTI Power HAL (Laminar) and QTI Perf (perf2-service)
+    chown system system /sys/class/devfreq/3d00000.gpu/min_freq
+    chmod 0664 /sys/class/devfreq/3d00000.gpu/min_freq
+    chown system system /sys/class/devfreq/3d00000.gpu/max_freq
+    chmod 0664 /sys/class/devfreq/3d00000.gpu/max_freq
+    chown root system /sys/module/msm_performance/parameters/cpu_min_freq
+    chmod 0664 /sys/module/msm_performance/parameters/cpu_min_freq
+    chown root system /sys/module/msm_performance/parameters/cpu_max_freq
+    chmod 0664 /sys/module/msm_performance/parameters/cpu_max_freq
+    mkdir /data/vendor/perfd 0770 root system
     write /sys/block/zram0/comp_algorithm lz4
     write /proc/sys/vm/page-cluster 0
     swapon_all /vendor/etc/fstab.kebab
+
+# Reset Laminar GPU floor if vendor.power stops or restarts
+on property:init.svc.vendor.power=stopped
+    write /sys/class/devfreq/3d00000.gpu/min_freq 0
+on property:init.svc.vendor.power=restarting
+    write /sys/class/devfreq/3d00000.gpu/min_freq 0
 
 # CS-VOICE helper: started and stopped by the RIL around calls (the audio HAL
 # no longer starts it; vendor.audio.mainline.voice_call_service is empty). Kept
