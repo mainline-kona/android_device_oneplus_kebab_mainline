@@ -3,10 +3,14 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+//! CPU-backed OpenCL 2.0 + QCOM extension runtime (`libOpenCL.so`) for
+//! Qualcomm CHI camera blobs on mainline kernels.
+
 #![allow(
     non_camel_case_types,
     non_snake_case,
     dead_code,
+    missing_docs,
     clippy::missing_safety_doc
 )]
 

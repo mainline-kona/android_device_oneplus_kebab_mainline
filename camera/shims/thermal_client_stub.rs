@@ -7,7 +7,7 @@
 //! on mainline kernels (which use the mainline thermal AIDL HAL instead of
 //! downstream `thermal-engine`).
 
-#![allow(clippy::missing_safety_doc)]
+#![allow(missing_docs, clippy::missing_safety_doc)]
 
 use std::ffi::{c_char, c_int, c_uint, c_void};
 
