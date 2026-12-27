@@ -259,16 +259,30 @@ impl UdfpsShared {
                 t.ui_ready_at = Some(Instant::now());
             }
             let seq = self.touch_seq.load(Ordering::Acquire);
-            // Wait ~3 vsyncs (25ms at 120Hz) so SurfaceFlinger commits SystemUI's
-            // separate touch-down dim window to the OLED before panel HBM ramps up.
-            #[cfg(not(test))]
-            thread::sleep(Duration::from_millis(25));
-            if !self.finger_down.load(Ordering::Acquire)
-                || self.touch_seq.load(Ordering::Acquire) != seq
-            {
-                return;
+            if !self.dimlayer_hbm.load(Ordering::Acquire) {
+                // Wait ~3 vsyncs (25ms at 120Hz) so SurfaceFlinger commits SystemUI's
+                // separate touch-down dim window to the OLED before panel HBM ramps up.
+                #[cfg(not(test))]
+                thread::sleep(Duration::from_millis(25));
+                if !self.finger_down.load(Ordering::Acquire)
+                    || self.touch_seq.load(Ordering::Acquire) != seq
+                {
+                    return;
+                }
             }
             self.backend.set_fppress(true);
+            // Let OLED HBM settle (~10ms = ~1 vsync) before triggering Goodix
+            // optical capture so Goodix never snaps a dim frame (GF_ERROR_NOT_LIVE_FINGER).
+            if !self.dimlayer_hbm.load(Ordering::Acquire) {
+                #[cfg(not(test))]
+                thread::sleep(Duration::from_millis(10));
+                if !self.finger_down.load(Ordering::Acquire)
+                    || self.touch_seq.load(Ordering::Acquire) != seq
+                {
+                    return;
+                }
+                self.backend.send_touch_ioctl(true);
+            }
             let mut ws = self.worker_state.lock().unwrap();
             ws.ui_ready_deadline = None;
         }
@@ -409,11 +423,13 @@ impl UdfpsController {
                 self.shared.worker_cv.notify_one();
             }
 
-            // Do NOT enable panel HBM here: SystemUI's dim layer takes 1 vsync
-            // to composite. Panel HBM is enabled atomically inside notify_ui_ready()
-            // via notify_fppress=1 once the dim layer + optical dot are on screen,
-            // eliminating the 1-frame bright "camera flash" on touch-down.
-            self.shared.backend.send_touch_ioctl(true);
+            // During enrollment (dimlayer_hbm already active), HBM is already on so
+            // Goodix can capture immediately. During auth, defer GF_IOC_AUTO_SEND_TOUCHDOWN
+            // until notify_ui_ready_internal() has enabled HBM (notify_fppress=1) after
+            // SystemUI's dim layer scans out — zero flash AND full-HBM capture.
+            if self.shared.dimlayer_hbm.load(Ordering::Acquire) {
+                self.shared.backend.send_touch_ioctl(true);
+            }
         } else {
             let seq = self.shared.touch_seq.fetch_add(1, Ordering::AcqRel) + 1;
             let had_ui_ready = self.shared.ui_ready.swap(false, Ordering::AcqRel);
