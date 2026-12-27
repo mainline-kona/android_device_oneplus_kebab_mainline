@@ -330,6 +330,8 @@ impl SessionInner {
                 OPLUS_FINGERPRINT_TOUCH_DOWN => debug!("onTouchDown()"),
                 OPLUS_FINGERPRINT_TOUCH_UP => debug!("onTouchUp()"),
                 OPLUS_FINGERPRINT_MONITOR_EVENT => debug!("onMonitorEventTriggered()"),
+                // Goodix internal MDM/DCS telemetry message types.
+                other @ (14 | 203 | 1004) => debug!("Goodix telemetry fingerprint_msg_t type={other}"),
                 other => warn!("Unhandled fingerprint_msg_t type={other}"),
             }
         }

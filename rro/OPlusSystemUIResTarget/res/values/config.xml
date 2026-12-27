@@ -7,6 +7,9 @@
     <!-- OnePlus 8T factory-calibrated warm-white optical illumination color for Goodix gfp9638 -->
     <color name="config_udfpsColor">#ffffe6</color>
 
+    <!-- Enable framework dimming for global-HBM Samsung AMS655VA01 panel (0..4095 LUT) -->
+    <bool name="config_udfpsFrameworkDimming">true</bool>
+
     <!-- Doze: does this device support STATE_DOZE? -->
     <bool name="doze_display_state_supported">true</bool>
 

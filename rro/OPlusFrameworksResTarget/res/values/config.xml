@@ -395,9 +395,13 @@
     <!-- The properties of a UDFPS sensor in pixels, in the order listed below: -->
     <integer-array name="config_udfps_sensor_props" translatable="false" >
         <item>540</item>  <!-- <item>sensorLocationX</item> -->
-        <item>1897</item> <!-- <item>sensorLocationY</item> -->
+        <item>1894</item> <!-- <item>sensorLocationY</item> -->
         <item>95</item>   <!-- <item>sensorRadius</item> -->
     </integer-array>
+
+    <!-- Enable screen-off and AOD UDFPS unlock -->
+    <bool name="config_screen_off_udfps_enabled">true</bool>
+    <bool name="config_screen_off_udfps_default_on">true</bool>
 
     <!-- OnePlus 8T AW8697 RichTap X-axis LRA haptic feedback & intensity defaults -->
     <bool name="config_enableHapticTextHandle">true</bool>
