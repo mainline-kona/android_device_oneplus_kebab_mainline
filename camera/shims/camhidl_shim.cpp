@@ -18,6 +18,13 @@
  *  3. Intercepts IPostProcService@1.0::registerAsService() / getService() /
  *     tryGetService() so CamX's in-process offline postproc service succeeds
  *     without declaring a deprecated HIDL HAL in VINTF.
+ *  4. Intercepts hw_get_module(CAMERA_HARDWARE_MODULE_ID) to cache the last
+ *     non-null camera_metadata_t settings per camera3_device_t and substitute
+ *     them when process_capture_request() receives settings == nullptr (the
+ *     camera3.h repeating-request shorthand). Stock OnePlus CHI
+ *     UsecaseMultiCamera::ExecuteCaptureRequest() passes request->settings
+ *     directly into SetMCCResult() / SearchFeatureGraphinTable() without a
+ *     NULL fallback, failing logical SAT camera ID 5 on frame 2.
  */
 
 #include <QtiGralloc.h>
@@ -26,15 +33,23 @@
 #include <android/hardware/graphics/mapper/2.0/IMapper.h>
 #include <android/hardware/graphics/mapper/3.0/IMapper.h>
 #include <cutils/native_handle.h>
+#include <dlfcn.h>
+#include <hardware/camera3.h>
+#include <hardware/camera_common.h>
+#include <hardware/hardware.h>
 #include <sync/sync.h>
+#include <system/camera_metadata.h>
 #include <vendor/qti/hardware/camera/postproc/1.0/IPostProcService.h>
 #include <vendor/qti/hardware/display/mapper/3.0/IQtiMapper.h>
 #include <vendor/qti/hardware/display/mapperextensions/1.1/IQtiMapperExtensions.h>
 
 #include <cerrno>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 #include "gr_buf_descriptor.h"
 #include "gr_buf_mgr.h"
@@ -657,4 +672,243 @@ sp<postproc10::IPostProcService> shimPostProcTryGetService(const std::string& na
 sp<postproc10::IPostProcService> shimPostProcTryGetService(const std::string&, bool) {
     std::lock_guard<std::mutex> lock(gShimLock);
     return gLocalPostProc;
+}
+
+namespace {
+
+struct CameraMetadataDeleter {
+    void operator()(camera_metadata_t* meta) const {
+        if (meta != nullptr) {
+            free_camera_metadata(meta);
+        }
+    }
+};
+
+using MetadataPtr = std::shared_ptr<camera_metadata_t>;
+
+struct Camera3DeviceState {
+    const camera3_device_ops_t* orig_ops = nullptr;
+    camera3_device_ops_t wrapped_ops = {};
+    int (*orig_close)(struct hw_device_t*) = nullptr;
+    std::string camera_id;
+    std::mutex settings_lock;
+    MetadataPtr last_settings;
+    std::unordered_map<std::string, MetadataPtr> last_physcam_settings;
+};
+
+std::mutex gCam3Lock;
+std::unordered_map<const camera3_device_t*, std::shared_ptr<Camera3DeviceState>> gCam3States;
+
+const camera_module_t* gOrigCameraModule = nullptr;
+camera_module_t gWrappedCameraModule = {};
+hw_module_methods_t gWrappedCameraMethods = {};
+int (*gOrigCameraOpen)(const struct hw_module_t*, const char*, struct hw_device_t**) = nullptr;
+int (*gOrigCameraOpenLegacy)(const struct hw_module_t*, const char*, uint32_t,
+                             struct hw_device_t**) = nullptr;
+
+std::shared_ptr<Camera3DeviceState> findCam3State(const camera3_device_t* device) {
+    std::lock_guard<std::mutex> lock(gCam3Lock);
+    auto it = gCam3States.find(device);
+    return (it != gCam3States.end()) ? it->second : nullptr;
+}
+
+int shimConfigureStreams(const struct camera3_device* device,
+                         camera3_stream_configuration_t* stream_list) {
+    auto state = findCam3State(device);
+    if (!state || !state->orig_ops || !state->orig_ops->configure_streams) {
+        return -ENODEV;
+    }
+    {
+        std::lock_guard<std::mutex> lock(state->settings_lock);
+        state->last_settings.reset();
+        state->last_physcam_settings.clear();
+    }
+    return state->orig_ops->configure_streams(device, stream_list);
+}
+
+int shimProcessCaptureRequest(const struct camera3_device* device,
+                              camera3_capture_request_t* request) {
+    auto state = findCam3State(device);
+    if (!state || !state->orig_ops || !state->orig_ops->process_capture_request) {
+        return -ENODEV;
+    }
+    if (request == nullptr) {
+        return state->orig_ops->process_capture_request(device, request);
+    }
+
+    MetadataPtr cached_settings;
+    bool need_patch = false;
+
+    if (request->settings != nullptr) {
+        MetadataPtr cloned(clone_camera_metadata(request->settings), CameraMetadataDeleter{});
+        if (cloned != nullptr) {
+            std::lock_guard<std::mutex> lock(state->settings_lock);
+            state->last_settings = std::move(cloned);
+        }
+    } else {
+        std::lock_guard<std::mutex> lock(state->settings_lock);
+        cached_settings = state->last_settings;
+        if (cached_settings != nullptr) {
+            need_patch = true;
+        }
+    }
+
+    std::vector<MetadataPtr> held_phys;
+    std::vector<const camera_metadata_t*> patched_phys;
+    if (request->num_physcam_settings > 0 && request->physcam_id != nullptr &&
+        request->physcam_settings != nullptr) {
+        bool phys_patched = false;
+        patched_phys.resize(request->num_physcam_settings, nullptr);
+        for (uint32_t i = 0; i < request->num_physcam_settings; ++i) {
+            const char* phys_id = request->physcam_id[i];
+            const camera_metadata_t* phys_meta = request->physcam_settings[i];
+            if (phys_meta != nullptr) {
+                patched_phys[i] = phys_meta;
+                if (phys_id != nullptr) {
+                    MetadataPtr cloned(clone_camera_metadata(phys_meta), CameraMetadataDeleter{});
+                    if (cloned != nullptr) {
+                        std::lock_guard<std::mutex> lock(state->settings_lock);
+                        state->last_physcam_settings[phys_id] = std::move(cloned);
+                    }
+                }
+            } else if (phys_id != nullptr) {
+                MetadataPtr cached_phys;
+                {
+                    std::lock_guard<std::mutex> lock(state->settings_lock);
+                    auto it = state->last_physcam_settings.find(phys_id);
+                    if (it != state->last_physcam_settings.end()) {
+                        cached_phys = it->second;
+                    }
+                }
+                if (cached_phys != nullptr) {
+                    patched_phys[i] = cached_phys.get();
+                    held_phys.push_back(std::move(cached_phys));
+                    phys_patched = true;
+                }
+            }
+        }
+        if (phys_patched) {
+            need_patch = true;
+        } else {
+            patched_phys.clear();
+        }
+    }
+
+    if (!need_patch) {
+        return state->orig_ops->process_capture_request(device, request);
+    }
+
+    camera3_capture_request_t patched = *request;
+    if (cached_settings != nullptr) {
+        patched.settings = cached_settings.get();
+    }
+    if (!patched_phys.empty()) {
+        patched.physcam_settings = patched_phys.data();
+    }
+    return state->orig_ops->process_capture_request(device, &patched);
+}
+
+int shimDeviceClose(struct hw_device_t* hw_dev) {
+    if (hw_dev == nullptr) {
+        return -EINVAL;
+    }
+    auto* cam3 = reinterpret_cast<camera3_device_t*>(hw_dev);
+    std::shared_ptr<Camera3DeviceState> state;
+    {
+        std::lock_guard<std::mutex> lock(gCam3Lock);
+        auto it = gCam3States.find(cam3);
+        if (it != gCam3States.end()) {
+            state = std::move(it->second);
+            gCam3States.erase(it);
+        }
+    }
+    if (!state || !state->orig_close) {
+        return -ENODEV;
+    }
+    cam3->ops = const_cast<camera3_device_ops_t*>(state->orig_ops);
+    cam3->common.close = state->orig_close;
+    return state->orig_close(hw_dev);
+}
+
+void wrapCamera3Device(const char* name, struct hw_device_t* hw_dev) {
+    if (hw_dev == nullptr || hw_dev->version < CAMERA_DEVICE_API_VERSION_3_0) {
+        return;
+    }
+    auto* cam3 = reinterpret_cast<camera3_device_t*>(hw_dev);
+    if (cam3->ops == nullptr || cam3->ops->process_capture_request == nullptr) {
+        return;
+    }
+    auto state = std::make_shared<Camera3DeviceState>();
+    state->orig_ops = cam3->ops;
+    state->wrapped_ops = *cam3->ops;
+    state->orig_close = cam3->common.close;
+    state->camera_id = (name != nullptr) ? name : "";
+    state->wrapped_ops.configure_streams = shimConfigureStreams;
+    state->wrapped_ops.process_capture_request = shimProcessCaptureRequest;
+
+    {
+        std::lock_guard<std::mutex> lock(gCam3Lock);
+        gCam3States[cam3] = state;
+    }
+    cam3->ops = &state->wrapped_ops;
+    cam3->common.close = shimDeviceClose;
+    LOG(INFO) << "Wrapped camera3_device_t (id=" << state->camera_id
+              << ") for repeating-request settings cache";
+}
+
+int shimCameraModuleOpen(const struct hw_module_t* /*module*/, const char* name,
+                         struct hw_device_t** device) {
+    if (gOrigCameraOpen == nullptr || gOrigCameraModule == nullptr) {
+        return -ENODEV;
+    }
+    int rc = gOrigCameraOpen(&gOrigCameraModule->common, name, device);
+    if (rc == 0 && device != nullptr && *device != nullptr) {
+        wrapCamera3Device(name, *device);
+    }
+    return rc;
+}
+
+int shimCameraOpenLegacy(const struct hw_module_t* /*module*/, const char* id, uint32_t halVersion,
+                         struct hw_device_t** device) {
+    if (gOrigCameraOpenLegacy == nullptr || gOrigCameraModule == nullptr) {
+        return -ENODEV;
+    }
+    int rc = gOrigCameraOpenLegacy(&gOrigCameraModule->common, id, halVersion, device);
+    if (rc == 0 && device != nullptr && *device != nullptr) {
+        wrapCamera3Device(id, *device);
+    }
+    return rc;
+}
+
+}  // namespace
+
+extern "C" int hw_get_module(const char* id, const struct hw_module_t** module) {
+    using HwGetModuleFn = int (*)(const char*, const struct hw_module_t**);
+    static auto real_hw_get_module =
+            reinterpret_cast<HwGetModuleFn>(dlsym(RTLD_NEXT, "hw_get_module"));
+    if (real_hw_get_module == nullptr) {
+        return -ENOENT;
+    }
+    int rc = real_hw_get_module(id, module);
+    if (rc == 0 && id != nullptr && std::strcmp(id, CAMERA_HARDWARE_MODULE_ID) == 0 &&
+        module != nullptr && *module != nullptr) {
+        std::lock_guard<std::mutex> lock(gShimLock);
+        if (gOrigCameraModule == nullptr) {
+            gOrigCameraModule = reinterpret_cast<const camera_module_t*>(*module);
+            gWrappedCameraModule = *gOrigCameraModule;
+            if (gOrigCameraModule->common.methods != nullptr) {
+                gOrigCameraOpen = gOrigCameraModule->common.methods->open;
+                gWrappedCameraMethods = *gOrigCameraModule->common.methods;
+                gWrappedCameraMethods.open = shimCameraModuleOpen;
+                gWrappedCameraModule.common.methods = &gWrappedCameraMethods;
+            }
+            if (gOrigCameraModule->open_legacy != nullptr) {
+                gOrigCameraOpenLegacy = gOrigCameraModule->open_legacy;
+                gWrappedCameraModule.open_legacy = shimCameraOpenLegacy;
+            }
+            LOG(INFO) << "Wrapped camera_module_t for Camera3 repeating-request settings cache";
+        }
+        *module = &gWrappedCameraModule.common;
+    }
+    return rc;
 }
