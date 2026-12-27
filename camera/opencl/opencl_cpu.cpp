@@ -24,6 +24,10 @@
 #define CL_QCOM_NV12 0x4133
 #define CL_QCOM_NV12_Y 0x4134
 #define CL_QCOM_NV12_UV 0x4135
+#define CL_QCOM_P010 0x413c
+#define CL_QCOM_P010_Y 0x413d
+#define CL_QCOM_P010_UV 0x413e
+#define CL_QCOM_UNORM_INT10 0x415d
 
 struct _cl_platform_id {};
 struct _cl_device_id {};
@@ -52,6 +56,7 @@ struct _cl_mem : RefCounted {
     cl_image_format format{};
     size_t width = 0;
     size_t height = 0;
+    size_t sliceHeight = 0;
     size_t rowPitch = 0;
     size_t channels = 1;
     size_t channelBytes = 1;
@@ -79,11 +84,15 @@ static size_t channelCount(cl_channel_order order) {
         case CL_A:
         case CL_INTENSITY:
         case CL_LUMINANCE:
+        case CL_QCOM_NV12:
         case CL_QCOM_NV12_Y:
+        case CL_QCOM_P010:
+        case CL_QCOM_P010_Y:
             return 1;
         case CL_RG:
         case CL_RA:
         case CL_QCOM_NV12_UV:
+        case CL_QCOM_P010_UV:
             return 2;
         case CL_RGB:
             return 3;
@@ -109,6 +118,7 @@ static size_t channelSize(cl_channel_type type) {
         case CL_SIGNED_INT16:
         case CL_UNSIGNED_INT16:
         case CL_HALF_FLOAT:
+        case CL_QCOM_UNORM_INT10:
             return 2;
         case CL_FLOAT:
         case CL_SIGNED_INT32:
@@ -394,8 +404,18 @@ cl_mem clCreateImage(cl_context, cl_mem_flags flags, const cl_image_format* form
     m->height = desc->image_height;
     m->channels = channelCount(format->image_channel_order);
     m->channelBytes = channelSize(format->image_channel_data_type);
-    m->rowPitch = desc->image_row_pitch ? desc->image_row_pitch
-                                        : m->width * m->channels * m->channelBytes;
+    const bool isP010 = (format->image_channel_order == CL_QCOM_P010 ||
+                         format->image_channel_order == CL_QCOM_P010_Y ||
+                         format->image_channel_order == CL_QCOM_P010_UV);
+    if (desc->image_row_pitch) {
+        m->rowPitch = desc->image_row_pitch;
+    } else if (isP010 && !desc->mem_object) {
+        // Qualcomm Venus / Adreno P010 linear buffers align stride to 256 bytes and scanlines to 32.
+        m->rowPitch = (m->width * m->channels * m->channelBytes + 255) & ~size_t(255);
+    } else {
+        m->rowPitch = m->width * m->channels * m->channelBytes;
+    }
+    m->sliceHeight = (isP010 && !desc->mem_object) ? ((m->height + 31) & ~size_t(31)) : m->height;
 
     if (desc->mem_object) {
         cl_mem parent = desc->mem_object;
@@ -403,13 +423,26 @@ cl_mem clCreateImage(cl_context, cl_mem_flags flags, const cl_image_format* form
         parent->refs++;
         m->base = parent->base;
         if (!desc->image_row_pitch && parent->image) m->rowPitch = parent->rowPitch;
-        if (format->image_channel_order == CL_QCOM_NV12_UV && parent->image) {
-            m->base = parent->base + parent->rowPitch * parent->height;
+        if ((format->image_channel_order == CL_QCOM_NV12_UV ||
+             format->image_channel_order == CL_QCOM_P010_UV) &&
+            parent->image) {
+            const size_t yScanlines = parent->sliceHeight ? parent->sliceHeight : parent->height;
+            m->base = parent->base + parent->rowPitch * yScanlines;
+            if (m->width == parent->width && m->height == parent->height) {
+                m->width /= 2;
+                m->height /= 2;
+            }
+            m->sliceHeight = (parent->sliceHeight ? parent->sliceHeight : parent->height) / 2;
+        } else if (parent->image && parent->sliceHeight) {
+            m->sliceHeight = parent->sliceHeight;
         }
-        m->size = m->rowPitch * m->height;
+        m->size = m->rowPitch * m->sliceHeight;
     } else {
-        m->size = m->rowPitch * m->height;
-        if (format->image_channel_order == CL_QCOM_NV12) m->size = m->size * 3 / 2;
+        m->size = m->rowPitch * m->sliceHeight;
+        if (format->image_channel_order == CL_QCOM_NV12 ||
+            format->image_channel_order == CL_QCOM_P010) {
+            m->size = m->size * 3 / 2;
+        }
         m->base = resolveHostPtr(flags, hostPtr, m->size, m);
         if (!m->base) {
             m->owned.resize(m->size);
