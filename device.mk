@@ -84,7 +84,7 @@ PRODUCT_PACKAGES += \
     snapuserd.recovery \
     linux_firmware_qcom-a650
 
-# Graphics (Mesa Turnip Vulkan 1.3 on Adreno 650 + QTI sm8850 Gralloc / IMapper 5)
+# Graphics (Mesa Turnip Vulkan 1.4 on Adreno 650 + QTI sm8850 Gralloc / IMapper 5)
 PRODUCT_PACKAGES += \
     mapper.qti \
     vendor.qti.hardware.display.allocator-service \
@@ -93,7 +93,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.vulkan.compute-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.compute.xml \
     frameworks/native/data/etc/android.hardware.vulkan.level-1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.version-1_3.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.version-1_4.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version.xml \
     frameworks/native/data/etc/android.software.vulkan.deqp.level-2026-03-01.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.vulkan.deqp.level.xml
 
 PRODUCT_SOONG_NAMESPACES += \
