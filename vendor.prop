@@ -90,4 +90,4 @@ apexd.config.dm_create.timeout=10000
 vendor.audio.mainline.voice_call_service=
 
 # Camera: expose auxiliary lenses (ultrawide, macro, mono) to Aperture and GCam
-vendor.camera.aux.packagelist=org.lineageos.aperture,com.google.android.apps.googlecamera.fishfood,com.agc.ncam92
+vendor.camera.aux.packagelist=org.lineageos.aperture,com.agc.ncam92,com.agc.gcam111
