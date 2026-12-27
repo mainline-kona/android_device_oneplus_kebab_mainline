@@ -9,7 +9,7 @@ USES_DEVICE_ONEPLUS_KEBAB_MAINLINE := true
 TARGET_BOOTLOADER_BOARD_NAME := kona
 TARGET_USES_QTI_POWER_HAL := true
 TARGET_BOARD_INFO_FILE := $(DEVICE_PATH)/board-info.txt
-TARGET_GRAPHICS_EGL := mesa
+TARGET_GRAPHICS_EGL := angle
 TARGET_GRAPHICS_VULKAN := mesa
 BOARD_MESA3D_USES_MESON_BUILD := true
 # Keep VINTF target-level at 7 (manifest_security.xml) for HIDL camera/keymaster/gatekeeper.
