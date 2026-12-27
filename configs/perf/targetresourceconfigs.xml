@@ -48,10 +48,12 @@
         <Config MajorValue="0x3" MinorValue="0x1D" Supported="no" />
         <Config MajorValue="0x3" MinorValue="0x1E" Supported="no" />
         <Config MajorValue="0x3" MinorValue="0x20" Supported="no" />
+        <Config MajorValue="0x3" MinorValue="0x2A" Supported="no" />
         <Config MajorValue="0x3" MinorValue="0x34" Supported="no" />
         <Config MajorValue="0x3" MinorValue="0x38" Supported="no" />
 
         <!-- Core-ctl / interactive / schedutil downstream knobs (Major 0x4, 0x5) -->
+        <Config MajorValue="0x4" MinorValue="0x0" Supported="no" />
         <Config MajorValue="0x5" MinorValue="0x14" Supported="no" />
         <Config MajorValue="0x5" MinorValue="0x15" Supported="no" />
         <Config MajorValue="0x5" MinorValue="0x16" Supported="no" />
@@ -94,9 +96,11 @@
         <Config MajorValue="0xA" MinorValue="0xF" Supported="no" />
         <Config MajorValue="0xA" MinorValue="0x10" Supported="no" />
 
-        <!-- Misc (Major 0xB): disable downstream cpu_boost/walt/dynpf -->
+        <!-- Misc (Major 0xB): disable downstream cpu_boost/walt/dynpf/mmc clk_scaling -->
+        <Config MajorValue="0xB" MinorValue="0x0" Supported="no" />
         <Config MajorValue="0xB" MinorValue="0x2" Supported="no" />
         <Config MajorValue="0xB" MinorValue="0x3" Supported="no" />
+        <Config MajorValue="0xB" MinorValue="0x4" Supported="no" />
         <Config MajorValue="0xB" MinorValue="0x6" Supported="no" />
         <Config MajorValue="0xB" MinorValue="0xC" Supported="no" />
         <Config MajorValue="0xB" MinorValue="0x10" Supported="no" />
@@ -104,6 +108,7 @@
         <!-- Downstream llcbw/memlat/bus_dcvs (Major 0xC, 0xD, 0xF) -->
         <Config MajorValue="0xC" MinorValue="0x0" Supported="no" />
         <Config MajorValue="0xC" MinorValue="0x1" Supported="no" />
+        <Config MajorValue="0xC" MinorValue="0x2" Supported="no" />
         <Config MajorValue="0xC" MinorValue="0x3" Supported="no" />
         <Config MajorValue="0xC" MinorValue="0x4" Supported="no" />
         <Config MajorValue="0xC" MinorValue="0x5" Supported="no" />

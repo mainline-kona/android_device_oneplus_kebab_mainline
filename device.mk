@@ -437,7 +437,7 @@ PRODUCT_SOONG_NAMESPACES += \
 # QTI Power HAL (AIDL v6 + Laminar) & QTI Perf 3.0 (mainline SM8250/kona mapping)
 $(call inherit-product, vendor/qcom/opensource/power/power-vendor-product.mk)
 PRODUCT_COPY_FILES += \
-    vendor/qcom/opensource/power/config/kona/powerhint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.xml \
+    $(DEVICE_PATH)/configs/perf/powerhint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.xml \
     $(DEVICE_PATH)/configs/perf/targetresourceconfigs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/perf/targetresourceconfigs.xml \
     $(call find-copy-subdir-files,*,device/qcom/common/vendor/perf/configs/common,$(TARGET_COPY_OUT_VENDOR)/etc) \
     $(call find-copy-subdir-files,*,device/qcom/common/vendor/perf/configs/kona,$(TARGET_COPY_OUT_VENDOR)/etc)
