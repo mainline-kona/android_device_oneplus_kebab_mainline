@@ -8,9 +8,8 @@
     <!-- 5 GHz band support (QCA6390 ath11k_pci dual-band 2x2 DBS) -->
     <bool translatable="false" name="config_wifi5ghzSupport">true</bool>
 
-    <!-- Enable concurrent restricted connectivity + internet connectivity
-         Note: this is conditional on the device supporting dual concurrent STAs. -->
-    <bool translatable="false" name="config_wifiMultiStaRestrictedConcurrencyEnabled">true</bool>
+    <!-- QCA6390 ath11k has num_vdevs=3 (single STA + AP + P2P); do not advertise Multi-STA -->
+    <bool translatable="false" name="config_wifiMultiStaRestrictedConcurrencyEnabled">false</bool>
 
     <!-- SoftAP band & channel capabilities -->
     <bool translatable="false" name="config_wifiSoftap24ghzSupported">true</bool>
@@ -25,13 +24,14 @@
     <bool name="config_wifiSoftapIeee80211axSupported">true</bool>
     <bool name="config_wifiSoftapHeSuBeamformeeSupported">true</bool>
     <bool name="config_wifiSoftapHeSuBeamformerSupported">true</bool>
-    <bool name="config_wifiSoftapHeMuBeamformerSupported">true</bool>
+    <!-- QCA6390 ath11k AP HE PHY caps do not support MU Beamformer -->
+    <bool name="config_wifiSoftapHeMuBeamformerSupported">false</bool>
     <integer translatable="false" name="config_wifiHardwareSoftapMaxClientCount">32</integer>
 
-    <!-- Dual-band (2.4 + 5 GHz) Bridged SoftAP & STA + Bridged SoftAP concurrency -->
+    <!-- Dual-band (2.4 + 5 GHz) Bridged SoftAP: standalone only (num_vdevs=3, #channels<=2) -->
     <bool translatable="false" name="config_wifiBridgedSoftApSupported">true</bool>
-    <bool translatable="false" name="config_wifiStaWithBridgedSoftApConcurrencySupported">true</bool>
-    <bool translatable="false" name="config_wifiSoftapAutoUpgradeToBridgedConfigWhenSupported">true</bool>
+    <bool translatable="false" name="config_wifiStaWithBridgedSoftApConcurrencySupported">false</bool>
+    <bool translatable="false" name="config_wifiSoftapAutoUpgradeToBridgedConfigWhenSupported">false</bool>
 
     <!-- 5 GHz Local-Only Hotspot (Quick Share / Android Auto) -->
     <bool translatable="false" name="config_wifi_local_only_hotspot_5ghz">true</bool>

@@ -121,8 +121,10 @@ include hardware/oplus/sepolicy/mainline/SEPolicy.mk
 -include hardware/samsung-ext/interfaces/sepolicy/SEPolicy.mk
 
 # Wi-Fi (mainline ath11k_pci QCA6390 via pure-nl80211 IWifi AIDL V4 HAL)
+# QCA6390 ath11k hw_params: num_vdevs = 2 + 1 (total <= 3, #channels <= 2).
+# STA + AP + P2P fits in 3 vdevs; standalone dual-band AP_BRIDGED fits in 2 vdevs/2 channels.
 BOARD_WLAN_DEVICE := desktop
-WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}, {{P2P}, 1}},{{{STA}, 1}, {{AP_BRIDGED}, 1}}
+WIFI_HAL_INTERFACE_COMBINATIONS := {{{STA}, 1}, {{AP}, 1}, {{P2P}, 1}},{{{AP_BRIDGED}, 1}}
 
 # Bluetooth Audio (mainline ships no QTI AIDL BT audio provider; allow AOSP provider)
 $(call soong_config_set_bool,android_hardware_bluetooth_audio,allow_aosp_provider,true)
