@@ -9,6 +9,8 @@ allow vendor_init vendor_camera_data_file:dir create_dir_perms;
 allow vendor_init vendor_haptic_device:chr_file getattr;
 allow vendor_init vendor_nfc_data_file:dir create_dir_perms;
 allow vendor_init vendor_sysfs_devfreq:file w_file_perms;
+allow vendor_init vendor_sysfs_ufs:file w_file_perms;
+allow vendor_init vendor_sysfs_usb_supply:file w_file_perms;
 allow vendor_init video_device:chr_file getattr;
 get_prop(vendor_init, vendor_kebab_pdready_prop)
 set_prop(vendor_init, vendor_camera_aux_prop)

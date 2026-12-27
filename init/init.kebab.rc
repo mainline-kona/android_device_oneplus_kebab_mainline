@@ -231,6 +231,12 @@ on property:sys.boot_completed=1
     write /dev/cpuset/system-background/cpus 0-3
     # Lower GPU devfreq polling interval (50ms -> 10ms) for faster ramp-up on UI bursts
     write /sys/class/devfreq/3d00000.gpu/polling_interval 10
+    # UFS deep power-down in s2idle (UFS_PM_LVL_5) and 5 ms auto-hibern8
+    write /sys/bus/platform/devices/1d84000.ufshc/spm_lvl 5
+    write /sys/bus/platform/devices/1d84000.ufshc/auto_hibern8 5000
+    # Allow USB DWC3 controller and glue to runtime-suspend when unplugged
+    write /sys/bus/platform/devices/a6f8800.usb/power/control auto
+    write /sys/bus/platform/devices/a600000.usb/power/control auto
     # Permissions for QTI Power HAL (Laminar) and QTI Perf (perf2-service)
     chown system system /sys/class/devfreq/3d00000.gpu/min_freq
     chmod 0664 /sys/class/devfreq/3d00000.gpu/min_freq

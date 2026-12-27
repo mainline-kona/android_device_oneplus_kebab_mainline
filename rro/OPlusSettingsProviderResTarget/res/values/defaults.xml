@@ -8,4 +8,7 @@
     <!-- Default for Settings.Global.DEVICE_NAME $1=MODEL-->
     <string name="def_device_name_simple" translatable="false">OnePlus 8T</string>
 
+    <!-- Keep background Wi-Fi scanning off by default so QCA6390 powers down when Wi-Fi is off -->
+    <integer name="def_wifi_scan_always_available">0</integer>
+
 </resources>
