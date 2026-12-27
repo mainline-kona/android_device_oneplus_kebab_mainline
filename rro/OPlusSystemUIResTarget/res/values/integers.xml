@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Position volume dialog on the left to match the OnePlus 8T volume rocker (LEFT|CENTER_VERTICAL = 19) -->
+    <integer name="volume_dialog_gravity">19</integer>
+</resources>
