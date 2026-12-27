@@ -10,6 +10,34 @@
     <!-- Enable framework dimming for global-HBM Samsung AMS655VA01 panel (0..4095 LUT) -->
     <bool name="config_udfpsFrameworkDimming">true</bool>
 
+    <!-- Stock OnePlus 8T amb655xl08 24-point brightness-to-alpha dimming LUT (0..4095 -> 0..255) -->
+    <string-array name="config_udfpsDimmingBrightnessAlphaArray" translatable="false">
+        <item>3,238</item>
+        <item>12,235</item>
+        <item>29,230</item>
+        <item>46,225</item>
+        <item>64,220</item>
+        <item>83,215</item>
+        <item>104,210</item>
+        <item>127,204</item>
+        <item>153,198</item>
+        <item>182,191</item>
+        <item>216,184</item>
+        <item>255,176</item>
+        <item>302,167</item>
+        <item>360,157</item>
+        <item>431,146</item>
+        <item>519,134</item>
+        <item>629,121</item>
+        <item>769,107</item>
+        <item>948,92</item>
+        <item>1178,76</item>
+        <item>1476,60</item>
+        <item>1864,46</item>
+        <item>2047,40</item>
+        <item>4095,0</item>
+    </string-array>
+
     <!-- Doze: does this device support STATE_DOZE? -->
     <bool name="doze_display_state_supported">true</bool>
 

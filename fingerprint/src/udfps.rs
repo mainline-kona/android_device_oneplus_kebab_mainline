@@ -29,6 +29,7 @@ use binder::Strong;
 use log::{debug, info, warn};
 
 const OPLUS_HBM_PATH: &str = "/sys/kernel/oplus_display/hbm";
+const OPLUS_DIMLAYER_HBM_PATH: &str = "/sys/kernel/oplus_display/dimlayer_hbm";
 const OPLUS_FP_PRESS_PATH: &str = "/sys/kernel/oplus_display/notify_fppress";
 const GOODIX_DEV_PATH: &str = "/dev/goodix_fp";
 const POWER_HAL_INSTANCE: &str = "android.hardware.power.IPower/default";
@@ -46,6 +47,7 @@ pub const DEFAULT_UI_READY_FALLBACK: Duration = Duration::from_millis(60);
 /// Hardware I/O backend for UDFPS illumination, Goodix touch ioctls, and PowerHAL boost.
 pub trait UdfpsBackend: Send + Sync {
     fn set_hbm(&self, enable: bool);
+    fn set_dimlayer_hbm(&self, enable: bool);
     fn set_fppress(&self, enable: bool);
     fn send_touch_ioctl(&self, down: bool);
     fn boost_interaction(&self, _duration_ms: i32) {}
@@ -166,6 +168,7 @@ impl Drop for PersistentFd {
 /// and a lazily-cached AIDL `IPower` proxy for fast-unlock CPU boosts.
 pub struct SysfsUdfpsBackend {
     hbm: PersistentFd,
+    dimlayer_hbm: PersistentFd,
     fppress: PersistentFd,
     goodix_dev: PersistentFd,
     power: Mutex<Option<Strong<dyn IPower>>>,
@@ -176,6 +179,7 @@ impl SysfsUdfpsBackend {
         let power = binder::check_interface::<dyn IPower>(POWER_HAL_INSTANCE).ok();
         Arc::new(Self {
             hbm: PersistentFd::new(OPLUS_HBM_PATH, libc::O_WRONLY),
+            dimlayer_hbm: PersistentFd::new(OPLUS_DIMLAYER_HBM_PATH, libc::O_WRONLY),
             fppress: PersistentFd::new(OPLUS_FP_PRESS_PATH, libc::O_WRONLY),
             goodix_dev: PersistentFd::new(GOODIX_DEV_PATH, libc::O_RDWR),
             power: Mutex::new(power),
@@ -186,6 +190,10 @@ impl SysfsUdfpsBackend {
 impl UdfpsBackend for SysfsUdfpsBackend {
     fn set_hbm(&self, enable: bool) {
         self.hbm.write_flag(enable);
+    }
+
+    fn set_dimlayer_hbm(&self, enable: bool) {
+        self.dimlayer_hbm.write_flag(enable);
     }
 
     fn set_fppress(&self, enable: bool) {
@@ -232,7 +240,7 @@ struct UdfpsShared {
     backend: Arc<dyn UdfpsBackend>,
     finger_down: AtomicBool,
     ui_ready: AtomicBool,
-    enrolling: AtomicBool,
+    dimlayer_hbm: AtomicBool,
     touch_seq: AtomicU64,
     worker_state: Mutex<WorkerState>,
     worker_cv: Condvar,
@@ -249,6 +257,16 @@ impl UdfpsShared {
             {
                 let mut t = self.timing.lock().unwrap();
                 t.ui_ready_at = Some(Instant::now());
+            }
+            let seq = self.touch_seq.load(Ordering::Acquire);
+            // Wait ~3 vsyncs (25ms at 120Hz) so SurfaceFlinger commits SystemUI's
+            // separate touch-down dim window to the OLED before panel HBM ramps up.
+            #[cfg(not(test))]
+            thread::sleep(Duration::from_millis(25));
+            if !self.finger_down.load(Ordering::Acquire)
+                || self.touch_seq.load(Ordering::Acquire) != seq
+            {
+                return;
             }
             self.backend.set_fppress(true);
             let mut ws = self.worker_state.lock().unwrap();
@@ -285,13 +303,14 @@ impl UdfpsShared {
             };
 
             if let Some(seq) = do_disable_seq {
-                // Only disable HBM if no newer touch-down arrived and we are not enrolling.
+                // Only clear fppress / fallback HBM if no newer touch-down arrived.
                 if self.touch_seq.load(Ordering::Acquire) == seq
                     && !self.finger_down.load(Ordering::Acquire)
-                    && !self.enrolling.load(Ordering::Acquire)
                 {
                     self.backend.set_fppress(false);
-                    self.backend.set_hbm(false);
+                    if !self.dimlayer_hbm.load(Ordering::Acquire) {
+                        self.backend.set_hbm(false);
+                    }
                 }
             }
 
@@ -322,7 +341,7 @@ impl UdfpsController {
             backend,
             finger_down: AtomicBool::new(false),
             ui_ready: AtomicBool::new(false),
-            enrolling: AtomicBool::new(false),
+            dimlayer_hbm: AtomicBool::new(false),
             touch_seq: AtomicU64::new(0),
             worker_state: Mutex::new(WorkerState::default()),
             worker_cv: Condvar::new(),
@@ -342,19 +361,29 @@ impl UdfpsController {
         })
     }
 
-    pub fn set_enroll_hbm(&self, enable: bool) {
-        let prev = self.shared.enrolling.swap(enable, Ordering::AcqRel);
+    /// Arms or disarms stock OOS `dimlayer_hbm` for the lifetime of an
+    /// authentication or enrollment session (panel enters HBM once behind the
+    /// framework dim overlay so finger touch-down causes zero brightness flash).
+    pub fn set_dimlayer_hbm(&self, enable: bool) {
+        let prev = self.shared.dimlayer_hbm.swap(enable, Ordering::AcqRel);
         if enable {
             if !prev {
                 let mut ws = self.shared.worker_state.lock().unwrap();
                 ws.pending_disable_seq = None;
                 drop(ws);
-                self.shared.backend.set_hbm(true);
+                self.shared.backend.set_dimlayer_hbm(true);
             }
-        } else if prev && !self.shared.finger_down.load(Ordering::Acquire) {
-            let seq = self.shared.touch_seq.fetch_add(1, Ordering::AcqRel) + 1;
-            self.schedule_disable_hbm(seq);
+        } else if prev {
+            self.shared.backend.set_dimlayer_hbm(false);
+            if !self.shared.finger_down.load(Ordering::Acquire) {
+                let seq = self.shared.touch_seq.fetch_add(1, Ordering::AcqRel) + 1;
+                self.schedule_disable_hbm(seq);
+            }
         }
+    }
+
+    pub fn set_enroll_hbm(&self, enable: bool) {
+        self.set_dimlayer_hbm(enable);
     }
 
     pub fn set_finger_down(&self, down: bool) {
@@ -372,7 +401,7 @@ impl UdfpsController {
                 t.ui_ready_at = None;
             }
             self.shared.backend.boost_interaction(UNLOCK_BOOST_MS);
-            // Cancel any pending HBM teardown immediately before enabling HBM.
+            // Cancel any pending teardown immediately before starting capture.
             {
                 let mut ws = self.shared.worker_state.lock().unwrap();
                 ws.pending_disable_seq = None;
@@ -380,10 +409,10 @@ impl UdfpsController {
                 self.shared.worker_cv.notify_one();
             }
 
-            // Enable HBM and notify Goodix TOUCHDOWN in parallel with SystemUI drawing the dot.
-            if !self.shared.enrolling.load(Ordering::Acquire) {
-                self.shared.backend.set_hbm(true);
-            }
+            // Do NOT enable panel HBM here: SystemUI's dim layer takes 1 vsync
+            // to composite. Panel HBM is enabled atomically inside notify_ui_ready()
+            // via notify_fppress=1 once the dim layer + optical dot are on screen,
+            // eliminating the 1-frame bright "camera flash" on touch-down.
             self.shared.backend.send_touch_ioctl(true);
         } else {
             let seq = self.shared.touch_seq.fetch_add(1, Ordering::AcqRel) + 1;
@@ -392,10 +421,16 @@ impl UdfpsController {
                 let mut ws = self.shared.worker_state.lock().unwrap();
                 ws.ui_ready_deadline = None;
             }
-            self.shared.backend.send_touch_ioctl(false);
-            if !self.shared.enrolling.load(Ordering::Acquire) && (had_ui_ready || prev) {
-                self.schedule_disable_hbm(seq);
+            // Clear notify_fppress synchronously so panel exits HBM immediately
+            // before SystemUI removes the dim layer (eliminates lift-off flash).
+            if had_ui_ready || prev {
+                self.shared.backend.set_fppress(false);
+                if !self.shared.dimlayer_hbm.load(Ordering::Acquire) {
+                    self.shared.backend.set_hbm(false);
+                }
             }
+            self.shared.backend.send_touch_ioctl(false);
+            let _ = seq;
         }
     }
 
@@ -455,6 +490,7 @@ pub mod tests {
     #[derive(Clone, Copy, Debug, PartialEq, Eq)]
     pub enum HardwareEvent {
         Hbm(bool),
+        DimlayerHbm(bool),
         FpPress(bool),
         TouchIoctl(bool),
     }
@@ -462,6 +498,7 @@ pub mod tests {
     pub struct MockUdfpsBackend {
         pub events: Mutex<Vec<HardwareEvent>>,
         pub hbm_state: AtomicBool,
+        pub dimlayer_hbm_state: AtomicBool,
         pub fppress_state: AtomicBool,
     }
 
@@ -470,6 +507,7 @@ pub mod tests {
             Arc::new(Self {
                 events: Mutex::new(Vec::new()),
                 hbm_state: AtomicBool::new(false),
+                dimlayer_hbm_state: AtomicBool::new(false),
                 fppress_state: AtomicBool::new(false),
             })
         }
@@ -483,6 +521,14 @@ pub mod tests {
         fn set_hbm(&self, enable: bool) {
             self.hbm_state.store(enable, Ordering::SeqCst);
             self.events.lock().unwrap().push(HardwareEvent::Hbm(enable));
+        }
+
+        fn set_dimlayer_hbm(&self, enable: bool) {
+            self.dimlayer_hbm_state.store(enable, Ordering::SeqCst);
+            self.events
+                .lock()
+                .unwrap()
+                .push(HardwareEvent::DimlayerHbm(enable));
         }
 
         fn set_fppress(&self, enable: bool) {
@@ -516,9 +562,10 @@ pub mod tests {
 
         // Wait for worker to drain any queued work.
         thread::sleep(Duration::from_millis(25));
+        ctrl.notify_ui_ready();
         assert!(
-            backend.hbm_state.load(Ordering::SeqCst),
-            "HBM must stay ON while finger is down after rapid re-taps"
+            backend.fppress_state.load(Ordering::SeqCst),
+            "notify_fppress (HBM) must stay ON while finger is down after rapid re-taps"
         );
 
         ctrl.set_finger_down(false);
@@ -532,8 +579,8 @@ pub mod tests {
         let backend = MockUdfpsBackend::new();
         let ctrl = UdfpsController::with_fallback(backend.clone(), Duration::from_millis(200));
 
-        ctrl.set_enroll_hbm(true);
-        assert!(backend.hbm_state.load(Ordering::SeqCst));
+        ctrl.set_dimlayer_hbm(true);
+        assert!(backend.dimlayer_hbm_state.load(Ordering::SeqCst));
 
         for _ in 0..3 {
             ctrl.set_finger_down(true);
@@ -541,14 +588,22 @@ pub mod tests {
             ctrl.set_finger_down(false);
             thread::sleep(Duration::from_millis(10));
             assert!(
-                backend.hbm_state.load(Ordering::SeqCst),
-                "HBM must not flicker off between enrollment samples"
+                backend.dimlayer_hbm_state.load(Ordering::SeqCst),
+                "dimlayer_hbm must not flicker off between enrollment/retry samples"
+            );
+            assert!(
+                !backend.fppress_state.load(Ordering::SeqCst),
+                "notify_fppress must clear after finger lift"
+            );
+            assert!(
+                !backend.hbm_state.load(Ordering::SeqCst),
+                "direct hbm must not be toggled when dimlayer_hbm is active"
             );
         }
 
-        ctrl.set_enroll_hbm(false);
+        ctrl.set_dimlayer_hbm(false);
         thread::sleep(Duration::from_millis(20));
-        assert!(!backend.hbm_state.load(Ordering::SeqCst));
+        assert!(!backend.dimlayer_hbm_state.load(Ordering::SeqCst));
     }
 
     #[test]
@@ -574,6 +629,7 @@ pub mod tests {
         struct NoopBackend;
         impl UdfpsBackend for NoopBackend {
             fn set_hbm(&self, _: bool) {}
+            fn set_dimlayer_hbm(&self, _: bool) {}
             fn set_fppress(&self, _: bool) {}
             fn send_touch_ioctl(&self, _: bool) {}
         }

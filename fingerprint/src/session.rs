@@ -249,6 +249,7 @@ impl SessionInner {
                     );
                     if a.finger.fid != 0 {
                         self.udfps.log_auth_latency(true, a.finger.fid);
+                        self.udfps.set_dimlayer_hbm(false);
                         let hat = legacy_to_aidl(&a.hat);
                         let _ = self.cb.onAuthenticationSucceeded(a.finger.fid as i32, &hat);
                         self.lockout.reset(true);
