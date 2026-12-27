@@ -24,8 +24,8 @@ odm         /odm         ext4  ro,barrier=1,discard wait,slotselect,logical,firs
 /dev/block/by-name/dsp      /vendor/dsp ext4 ro,nosuid,nodev,barrier=1 wait,slotselect
 /dev/block/by-name/persist  /mnt/vendor/persist ext4 noatime,nosuid,nodev,barrier=1 wait,first_stage_mount
 
-# Mainline has no hardware-wrapped keys or dm-default-key, so data uses plain FBE
-/dev/block/by-name/userdata /data f2fs noatime,nosuid,nodev,discard,reserve_root=32768,resgid=1065 latemount,wait,check,formattable,fileencryption=aes-256-xts:aes-256-cts:v2,quota,reservedsize=128M,checkpoint=fs
+# Hardware ICE inline crypto (qcom-ice v3.1.81 raw FBE v2 keys; no QTI wrappedkey_v0)
+/dev/block/by-name/userdata /data f2fs noatime,nosuid,nodev,discard,reserve_root=32768,resgid=1065,fsync_mode=nobarrier,inlinecrypt latemount,wait,check,formattable,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,quota,reservedsize=128M,checkpoint=fs
 /dev/block/by-name/userdata /data ext4 noatime,nosuid,nodev,discard,barrier=1 latemount,wait,check,formattable,fileencryption=aes-256-xts:aes-256-cts:v2,quota,reservedsize=128M
 
 /devices/platform/soc@0/a6f8800.usb/a600000.usb/* auto auto nosuid,nodev wait,voldmanaged=usb:auto

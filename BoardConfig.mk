@@ -48,7 +48,8 @@ BOARD_KERNEL_CMDLINE += \
     androidboot.fstab_suffix=kebab \
     androidboot.vbmeta.device_state=unlocked \
     androidboot.init_fatal_reboot_target=bootloader \
-    msm.separate_gpu_kms=1
+    msm.separate_gpu_kms=1 \
+    irqchip.gicv3_pseudo_nmi=1
 
 BOARD_RECOVERY_KERNEL_CMDLINE := androidboot.bootmode=recovery
 
