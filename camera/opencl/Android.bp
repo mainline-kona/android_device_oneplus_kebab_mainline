@@ -3,17 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-cc_library_shared {
+rust_ffi_shared {
     name: "libOpenCL_cpu",
+    crate_name: "OpenCL",
     stem: "libOpenCL",
     vendor: true,
-    srcs: ["opencl_cpu.cpp"],
-    header_libs: ["OpenCL-Headers"],
+    srcs: ["src/lib.rs"],
+    edition: "2021",
+    prefer_rlib: true,
     shared_libs: ["liblog"],
-    cflags: [
-        "-DCL_TARGET_OPENCL_VERSION=200",
-        "-DCL_USE_DEPRECATED_OPENCL_1_2_APIS",
-        "-Wall",
-        "-Werror",
-    ],
 }
