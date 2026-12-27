@@ -259,9 +259,10 @@ on property:sys.boot_completed=1
     write /sys/bus/platform/devices/1d84000.ufshc/clkscale_enable 1
     write /sys/class/devfreq/1d84000.ufshc/polling_interval 20
     write /sys/bus/platform/devices/1d84000.ufshc/spm_lvl 5
-    write /sys/bus/platform/devices/1d84000.ufshc/auto_hibern8 5000
+    write /sys/bus/platform/devices/1d84000.ufshc/auto_hibern8 150000
     write /sys/fs/f2fs/sda28/cp_interval 200
     write /sys/fs/f2fs/sda28/gc_urgent_sleep_time 50
+    write /sys/block/sda/queue/scheduler none
     write /sys/block/sda/queue/read_ahead_kb 128
     write /sys/block/sde/queue/read_ahead_kb 128
     write /sys/block/dm-0/queue/read_ahead_kb 128
