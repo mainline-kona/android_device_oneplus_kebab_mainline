@@ -262,13 +262,13 @@ on property:sys.boot_completed=1
     write /sys/bus/platform/devices/1d84000.ufshc/auto_hibern8 5000
     write /sys/fs/f2fs/sda28/cp_interval 200
     write /sys/fs/f2fs/sda28/gc_urgent_sleep_time 50
-    write /sys/block/sda/queue/read_ahead_kb 512
-    write /sys/block/sde/queue/read_ahead_kb 512
-    write /sys/block/dm-0/queue/read_ahead_kb 512
-    write /sys/block/dm-1/queue/read_ahead_kb 512
-    write /sys/block/dm-2/queue/read_ahead_kb 512
-    write /sys/block/dm-3/queue/read_ahead_kb 512
-    write /sys/block/dm-4/queue/read_ahead_kb 512
+    write /sys/block/sda/queue/read_ahead_kb 128
+    write /sys/block/sde/queue/read_ahead_kb 128
+    write /sys/block/dm-0/queue/read_ahead_kb 128
+    write /sys/block/dm-1/queue/read_ahead_kb 128
+    write /sys/block/dm-2/queue/read_ahead_kb 128
+    write /sys/block/dm-3/queue/read_ahead_kb 128
+    write /sys/block/dm-4/queue/read_ahead_kb 128
     write /sys/block/sda/queue/iostats 0
     write /sys/block/sda/queue/rq_affinity 2
     # Allow USB DWC3 controller and glue to runtime-suspend when unplugged
