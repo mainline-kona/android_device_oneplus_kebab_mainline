@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+hal_client_domain(hal_fingerprint_default, hal_power)
+allow hal_fingerprint_default hal_power_service:service_manager find;
 allow hal_fingerprint_default dmabuf_system_heap_device:chr_file r_file_perms;
 allow hal_fingerprint_default firmware_mnt_file:dir r_dir_perms;
 allow hal_fingerprint_default firmware_mnt_file:file r_file_perms;

@@ -11,6 +11,7 @@ rust_defaults {
         "android.hardware.biometrics.common-V4-rust",
         "android.hardware.biometrics.fingerprint-V4-rust",
         "android.hardware.keymaster-V4-rust",
+        "android.hardware.power-V1-rust",
         "libbinder_rs",
         "liblibc",
         "liblog_rust",

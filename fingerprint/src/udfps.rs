@@ -22,11 +22,17 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use log::{info, warn};
+use android_hardware_power::aidl::android::hardware::power::{
+    Boost::Boost, IPower::IPower,
+};
+use binder::Strong;
+use log::{debug, info, warn};
 
 const OPLUS_HBM_PATH: &str = "/sys/kernel/oplus_display/hbm";
 const OPLUS_FP_PRESS_PATH: &str = "/sys/kernel/oplus_display/notify_fppress";
 const GOODIX_DEV_PATH: &str = "/dev/goodix_fp";
+const POWER_HAL_INSTANCE: &str = "android.hardware.power.IPower/default";
+pub const UNLOCK_BOOST_MS: i32 = 350;
 
 /// Matches `drivers/input/fingerprint/gf_spi.h`:
 /// `#define GF_IOC_MAGIC 'g'`
@@ -37,11 +43,12 @@ const GF_IOC_AUTO_SEND_TOUCHUP: libc::c_ulong = ((b'g' as libc::c_ulong) << 8) |
 
 pub const DEFAULT_UI_READY_FALLBACK: Duration = Duration::from_millis(60);
 
-/// Hardware I/O backend for UDFPS illumination and Goodix touch ioctls.
+/// Hardware I/O backend for UDFPS illumination, Goodix touch ioctls, and PowerHAL boost.
 pub trait UdfpsBackend: Send + Sync {
     fn set_hbm(&self, enable: bool);
     fn set_fppress(&self, enable: bool);
     fn send_touch_ioctl(&self, down: bool);
+    fn boost_interaction(&self, _duration_ms: i32) {}
 }
 
 struct PersistentFd {
@@ -155,19 +162,23 @@ impl Drop for PersistentFd {
     }
 }
 
-/// Production backend keeping persistent fds to `/dev/goodix_fp` and OPlus display sysfs.
+/// Production backend keeping persistent fds to `/dev/goodix_fp`, OPlus display sysfs,
+/// and a lazily-cached AIDL `IPower` proxy for fast-unlock CPU boosts.
 pub struct SysfsUdfpsBackend {
     hbm: PersistentFd,
     fppress: PersistentFd,
     goodix_dev: PersistentFd,
+    power: Mutex<Option<Strong<dyn IPower>>>,
 }
 
 impl SysfsUdfpsBackend {
     pub fn new() -> Arc<Self> {
+        let power = binder::check_interface::<dyn IPower>(POWER_HAL_INSTANCE).ok();
         Arc::new(Self {
             hbm: PersistentFd::new(OPLUS_HBM_PATH, libc::O_WRONLY),
             fppress: PersistentFd::new(OPLUS_FP_PRESS_PATH, libc::O_WRONLY),
             goodix_dev: PersistentFd::new(GOODIX_DEV_PATH, libc::O_RDWR),
+            power: Mutex::new(power),
         })
     }
 }
@@ -188,6 +199,19 @@ impl UdfpsBackend for SysfsUdfpsBackend {
             (GF_IOC_AUTO_SEND_TOUCHUP, "TOUCHUP")
         };
         self.goodix_dev.ioctl_noarg(cmd, label);
+    }
+
+    fn boost_interaction(&self, duration_ms: i32) {
+        let mut guard = self.power.lock().unwrap();
+        if guard.is_none() {
+            *guard = binder::check_interface::<dyn IPower>(POWER_HAL_INSTANCE).ok();
+        }
+        if let Some(ref power) = *guard {
+            if let Err(e) = power.setBoost(Boost::INTERACTION, duration_ms) {
+                debug!("IPower::setBoost(INTERACTION, {duration_ms}ms) failed: {e:?}");
+                *guard = None;
+            }
+        }
     }
 }
 
@@ -347,6 +371,7 @@ impl UdfpsController {
                 t.down_at = Some(Instant::now());
                 t.ui_ready_at = None;
             }
+            self.shared.backend.boost_interaction(UNLOCK_BOOST_MS);
             // Cancel any pending HBM teardown immediately before enabling HBM.
             {
                 let mut ws = self.shared.worker_state.lock().unwrap();
@@ -376,6 +401,10 @@ impl UdfpsController {
 
     pub fn notify_ui_ready(&self) {
         self.shared.notify_ui_ready_internal();
+    }
+
+    pub fn boost_interaction(&self, duration_ms: i32) {
+        self.shared.backend.boost_interaction(duration_ms);
     }
 
     /// Logs end-to-end unlock timing (`down -> ui_ready`, `ui_ready -> auth`, `down -> auth`).
