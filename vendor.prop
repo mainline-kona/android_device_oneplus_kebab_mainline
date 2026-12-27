@@ -18,13 +18,13 @@ debug.renderengine.backend=skiavkthreaded
 debug.sf.enable_adpf_cpu_hint=true
 debug.hwui.use_hint_manager=true
 
-# 120 Hz SurfaceFlinger frame pacing (8.33 ms VSYNC period)
+# 120 Hz / 60 Hz SurfaceFlinger frame pacing (durations scale across refresh rates)
 debug.sf.use_phase_offsets_as_durations=1
-debug.sf.late.sf.duration=5000000
+debug.sf.late.sf.duration=7500000
 debug.sf.late.app.duration=11000000
-debug.sf.early.sf.duration=6000000
+debug.sf.early.sf.duration=7500000
 debug.sf.early.app.duration=11000000
-debug.sf.earlyGl.sf.duration=6000000
+debug.sf.earlyGl.sf.duration=13500000
 debug.sf.earlyGl.app.duration=11000000
 debug.sf.enable_gl_backpressure=0
 # QTI Gralloc (sm8850 DMA-heap + mapper.qti): use DMA-BUF heaps (system-uncached)
