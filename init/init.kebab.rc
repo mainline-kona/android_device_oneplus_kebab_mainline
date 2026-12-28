@@ -278,19 +278,11 @@ on property:sys.boot_completed=1
     # Allow USB DWC3 controller and glue to runtime-suspend when unplugged
     write /sys/bus/platform/devices/a6f8800.usb/power/control auto
     write /sys/bus/platform/devices/a600000.usb/power/control auto
-    # Permissions for QTI Power HAL (Laminar) and QTI Perf (perf2-service)
+    # Permissions for QTI Power HAL (Laminar)
     chown system system /sys/class/devfreq/3d00000.gpu/min_freq
     chmod 0664 /sys/class/devfreq/3d00000.gpu/min_freq
     chown system system /sys/class/devfreq/3d00000.gpu/max_freq
     chmod 0664 /sys/class/devfreq/3d00000.gpu/max_freq
-    chown root system /sys/module/msm_performance/parameters/cpu_min_freq
-    chmod 0664 /sys/module/msm_performance/parameters/cpu_min_freq
-    chown root system /sys/module/msm_performance/parameters/cpu_max_freq
-    chmod 0664 /sys/module/msm_performance/parameters/cpu_max_freq
-    mkdir /data/vendor/perfd 0770 root system
-    mkdir /data/vendor/lm 0770 root system
-    restorecon_recursive /data/vendor/perfd
-    restorecon_recursive /data/vendor/lm
     # Linux 6.18 performance tuning: faster big/prime schedutil ramp,
     # ARM64 64KB CONT_PTE mTHP (16x TLB coalescing), and full MGLRU aging
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/rate_limit_us 500
