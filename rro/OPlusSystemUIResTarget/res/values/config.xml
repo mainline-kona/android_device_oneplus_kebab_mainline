@@ -10,32 +10,30 @@
     <!-- Enable framework dimming for global-HBM Samsung AMS655VA01 panel (0..4095 LUT) -->
     <bool name="config_udfpsFrameworkDimming">true</bool>
 
-    <!-- OnePlus 8T amb655xl08 24-point brightness-to-alpha dimming LUT (0..4095 -> 0..255),
-         tuned for linear SurfaceFlinger blending so low-brightness lockscreen matches normal brightness -->
+    <!-- OnePlus 8T amb655xl08 brightness-to-alpha dimming LUT (0..4095 -> 0..255),
+         calibrated to display_id_4630946950956839809.xml screenBrightnessMap against
+         dimlayer_hbm DBV 0x0ca8 (3240 -> 681.5 nits) using gamma-2.2 blending:
+         alpha = 255 * (1 - (nits / 681.5)^(1/2.2)). -->
     <string-array name="config_udfpsDimmingBrightnessAlphaArray" translatable="false">
-        <item>3,252</item>
-        <item>12,250</item>
-        <item>29,248</item>
-        <item>46,246</item>
-        <item>64,243</item>
-        <item>83,240</item>
-        <item>104,236</item>
-        <item>127,232</item>
-        <item>153,227</item>
-        <item>182,221</item>
-        <item>216,214</item>
-        <item>255,206</item>
-        <item>302,196</item>
-        <item>360,185</item>
-        <item>431,172</item>
-        <item>519,158</item>
-        <item>629,142</item>
-        <item>769,124</item>
-        <item>948,105</item>
-        <item>1178,86</item>
-        <item>1476,66</item>
-        <item>1864,48</item>
-        <item>2047,40</item>
+        <item>0,242</item>
+        <item>4,237</item>
+        <item>49,235</item>
+        <item>119,225</item>
+        <item>242,210</item>
+        <item>389,194</item>
+        <item>602,177</item>
+        <item>778,162</item>
+        <item>962,148</item>
+        <item>1147,126</item>
+        <item>1323,109</item>
+        <item>1507,86</item>
+        <item>1687,67</item>
+        <item>1867,51</item>
+        <item>2048,38</item>
+        <item>2334,30</item>
+        <item>2613,24</item>
+        <item>2944,11</item>
+        <item>3215,0</item>
         <item>4095,0</item>
     </string-array>
 
