@@ -11,6 +11,7 @@
     <carrier_config>
         <boolean name="carrier_volte_available_bool" value="true" />
         <boolean name="carrier_wfc_ims_available_bool" value="true" />
+        <boolean name="imsvoice.audio_evs_support_bool" value="false" />
         <int name="iwlan.natt_keep_alive_timer_sec_int" value="60" />
         <int name="iwlan.dpd_timer_sec_int" value="300" />
     </carrier_config>

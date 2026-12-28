@@ -58,6 +58,9 @@ TARGET_RADIO_HAL := qmi
 TARGET_SUPPORTS_HARDWARE_BACKED_SECURITY := true
 PRODUCT_HIDL_ENABLED := true
 
+# Audio effects: ship device audio_effects.xml with software pre_processing
+TARGET_AUDIO_EFFECT_HAL_LEGACY_USE_AOSP_DEFAULT_EFFECTS := false
+
 $(call inherit-product, device/mainline/qcom-common/mainline_qcom-common.mk)
 
 # Media (V4L2 Codec2, see TARGET_MEDIA_C2_HAL above)
@@ -100,7 +103,18 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/qcom-caf/bootctrl
 
 # Audio
+PRODUCT_PACKAGES += \
+    libaudiopreprocessing \
+    libbundlewrapper \
+    libreverbwrapper \
+    libvisualizer \
+    libdownmix \
+    libldnhncr \
+    libdynproc \
+    libhapticgenerator
+
 PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/audio/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
     $(DEVICE_PATH)/audio/ucm2/OnePlus-8T.conf:$(TARGET_COPY_OUT_VENDOR)/etc/alsa/ucm2/conf.d/sm8250/OnePlus-8T.conf \
     $(DEVICE_PATH)/audio/ucm2/HiFi.conf:$(TARGET_COPY_OUT_VENDOR)/etc/alsa/ucm2/Qualcomm/sm8250/OnePlus-8T/HiFi.conf
 
