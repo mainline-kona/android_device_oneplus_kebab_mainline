@@ -13,7 +13,7 @@ the OnePlus 8T (`kebab`, Qualcomm SM8250 / Snapdragon 865) on ACK 6.18 LTS.
 | Audio | yes | Mainline Audio HAL + ALSA UCM2 (`OnePlus-8T`), AOSP BT Audio AIDL |
 | Wi-Fi / Bluetooth | yes | `ath11k_pci` (QCA6390) via `libwifi-hal-desktop`, BT via `bdaddr` |
 | Sensors | yes | Mainline Sensors HAL + `libssc` over SLPI (`hexagonrpcd-sdsp`) |
-| GNSS | yes | QMI LOC over QRTR (`hardware/mainline/qcom/gnss`) |
+| GNSS | yes | QMI LOC over QRTR (`hardware/mainline/qcom-experimental/interfaces/gnss/kona`) |
 | NFC | yes | `android.hardware.nfc2-service.nxp` |
 | Vibrator | yes | AAC RichTap X-axis LRA (`AW8697`) |
 | Fingerprint | yes | Goodix optical UDFPS over QTEE |

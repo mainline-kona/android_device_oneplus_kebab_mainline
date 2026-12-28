@@ -456,6 +456,7 @@ PRODUCT_SOONG_NAMESPACES += \
     $(DEVICE_PATH) \
     hardware/oplus \
     hardware/mainline/common \
+    hardware/mainline/qcom-experimental \
     external/mainline-hw-deps \
     hardware/qcom-caf/sm8850
 

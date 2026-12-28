@@ -37,7 +37,7 @@ Agents MUST read this file before touching this repository.
 - **Shared HALs live in `hardware/mainline/`:** Thermal
   (`hardware/mainline/common/interfaces/thermal/mainline`), Wi-Fi
   (`hardware/mainline/common/libraries/libwifi-hal-desktop`), and GNSS
-  (`hardware/mainline/qcom/gnss`) are maintained in those repos, not here.
+  (`hardware/mainline/qcom-experimental/interfaces/gnss/kona`) are maintained in those repos, not here.
 - **SELinux:** Always run
   `python3 device/mainline/common/build/tools/check_sepolicy.py device/oneplus/kebab_mainline/sepolicy`
   before committing policy changes.
