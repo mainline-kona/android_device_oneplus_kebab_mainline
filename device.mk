@@ -386,6 +386,7 @@ PRODUCT_SYSTEM_PROPERTIES += \
     ro.adb.secure=0 \
     ro.usb.uvc.enabled=true \
     sys.use_memfd=true \
+    persist.sys.fuse.passthrough.enable=true \
     log.tag.drmhwc=I
 
 PRODUCT_PRODUCT_PROPERTIES += \
