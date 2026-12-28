@@ -54,6 +54,9 @@ on boot
     write /proc/sys/net/ipv4/tcp_keepalive_probes 3
 
     # Allow AIDL Fingerprint HAL / SystemUI to control OPlus display HBM & dimlayer_hbm
+    chown system system /sys/class/backlight/panel0-backlight/brightness
+    chmod 0664 /sys/class/backlight/panel0-backlight/brightness
+    chown system system /sys/class/backlight/panel0-backlight/max_brightness
     chown system system /sys/kernel/oplus_display/dimlayer_hbm
     chmod 0666 /sys/kernel/oplus_display/dimlayer_hbm
     chown system system /sys/kernel/oplus_display/hbm

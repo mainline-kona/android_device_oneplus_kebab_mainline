@@ -10,30 +10,31 @@
     <!-- Enable framework dimming for global-HBM Samsung AMS655VA01 panel (0..4095 LUT) -->
     <bool name="config_udfpsFrameworkDimming">true</bool>
 
-    <!-- Stock OnePlus 8T amb655xl08 24-point brightness-to-alpha dimming LUT (0..4095 -> 0..255) -->
+    <!-- OnePlus 8T amb655xl08 24-point brightness-to-alpha dimming LUT (0..4095 -> 0..255),
+         tuned for linear SurfaceFlinger blending so low-brightness lockscreen matches normal brightness -->
     <string-array name="config_udfpsDimmingBrightnessAlphaArray" translatable="false">
-        <item>3,238</item>
-        <item>12,235</item>
-        <item>29,230</item>
-        <item>46,225</item>
-        <item>64,220</item>
-        <item>83,215</item>
-        <item>104,210</item>
-        <item>127,204</item>
-        <item>153,198</item>
-        <item>182,191</item>
-        <item>216,184</item>
-        <item>255,176</item>
-        <item>302,167</item>
-        <item>360,157</item>
-        <item>431,146</item>
-        <item>519,134</item>
-        <item>629,121</item>
-        <item>769,107</item>
-        <item>948,92</item>
-        <item>1178,76</item>
-        <item>1476,60</item>
-        <item>1864,46</item>
+        <item>3,252</item>
+        <item>12,250</item>
+        <item>29,248</item>
+        <item>46,246</item>
+        <item>64,243</item>
+        <item>83,240</item>
+        <item>104,236</item>
+        <item>127,232</item>
+        <item>153,227</item>
+        <item>182,221</item>
+        <item>216,214</item>
+        <item>255,206</item>
+        <item>302,196</item>
+        <item>360,185</item>
+        <item>431,172</item>
+        <item>519,158</item>
+        <item>629,142</item>
+        <item>769,124</item>
+        <item>948,105</item>
+        <item>1178,86</item>
+        <item>1476,66</item>
+        <item>1864,48</item>
         <item>2047,40</item>
         <item>4095,0</item>
     </string-array>

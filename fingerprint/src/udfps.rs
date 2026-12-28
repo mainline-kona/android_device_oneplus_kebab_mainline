@@ -43,6 +43,7 @@ const GF_IOC_AUTO_SEND_TOUCHDOWN: libc::c_ulong = ((b'g' as libc::c_ulong) << 8)
 const GF_IOC_AUTO_SEND_TOUCHUP: libc::c_ulong = ((b'g' as libc::c_ulong) << 8) | 22;
 
 pub const DEFAULT_UI_READY_FALLBACK: Duration = Duration::from_millis(60);
+const DIMLAYER_ARM_DEBOUNCE: Duration = Duration::from_millis(60);
 
 /// Hardware I/O backend for UDFPS illumination, Goodix touch ioctls, and PowerHAL boost.
 pub trait UdfpsBackend: Send + Sync {
@@ -228,6 +229,7 @@ struct WorkerState {
     shutdown: bool,
     pending_disable_seq: Option<u64>,
     ui_ready_deadline: Option<(u64, Instant)>,
+    pending_dimlayer_arm: Option<Instant>,
 }
 
 #[derive(Default)]
@@ -269,20 +271,12 @@ impl UdfpsShared {
                 {
                     return;
                 }
-            }
-            self.backend.set_fppress(true);
-            // Let OLED HBM settle (~10ms = ~1 vsync) before triggering Goodix
-            // optical capture so Goodix never snaps a dim frame (GF_ERROR_NOT_LIVE_FINGER).
-            if !self.dimlayer_hbm.load(Ordering::Acquire) {
-                #[cfg(not(test))]
-                thread::sleep(Duration::from_millis(10));
-                if !self.finger_down.load(Ordering::Acquire)
-                    || self.touch_seq.load(Ordering::Acquire) != seq
-                {
-                    return;
-                }
+                // Match stock 4.19 ordering: send TOUCHDOWN first so Goodix enters
+                // WAIT_UI_READY, then assert notify_fppress=1 (which enables panel
+                // HBM, waits stock 25-30ms settle in kernel, and fires UI_READY).
                 self.backend.send_touch_ioctl(true);
             }
+            self.backend.set_fppress(true);
             let mut ws = self.worker_state.lock().unwrap();
             ws.ui_ready_deadline = None;
         }
@@ -290,21 +284,35 @@ impl UdfpsShared {
 
     fn worker_loop(self: Arc<Self>) {
         loop {
-            let (do_disable_seq, do_ui_ready_seq) = {
+            let (do_disable_seq, do_ui_ready_seq, do_dimlayer_arm) = {
                 let mut ws = self.worker_state.lock().unwrap();
                 loop {
                     if ws.shutdown {
                         return;
                     }
                     if let Some(seq) = ws.pending_disable_seq.take() {
-                        break (Some(seq), None);
+                        break (Some(seq), None, false);
                     }
+                    let now = Instant::now();
                     if let Some((seq, deadline)) = ws.ui_ready_deadline {
-                        let now = Instant::now();
                         if now >= deadline {
                             ws.ui_ready_deadline = None;
-                            break (None, Some(seq));
+                            break (None, Some(seq), false);
                         }
+                    }
+                    if let Some(deadline) = ws.pending_dimlayer_arm {
+                        if now >= deadline {
+                            ws.pending_dimlayer_arm = None;
+                            break (None, None, true);
+                        }
+                    }
+                    let next_deadline = match (ws.ui_ready_deadline, ws.pending_dimlayer_arm) {
+                        (Some((_, a)), Some(b)) => Some(a.min(b)),
+                        (Some((_, a)), None) => Some(a),
+                        (None, Some(b)) => Some(b),
+                        (None, None) => None,
+                    };
+                    if let Some(deadline) = next_deadline {
                         let (guard, _) = self
                             .worker_cv
                             .wait_timeout(ws, deadline.saturating_duration_since(now))
@@ -315,6 +323,10 @@ impl UdfpsShared {
                     ws = self.worker_cv.wait(ws).unwrap();
                 }
             };
+
+            if do_dimlayer_arm && self.dimlayer_hbm.load(Ordering::Acquire) {
+                self.backend.set_dimlayer_hbm(true);
+            }
 
             if let Some(seq) = do_disable_seq {
                 // Only clear fppress / fallback HBM if no newer touch-down arrived.
@@ -384,10 +396,25 @@ impl UdfpsController {
             if !prev {
                 let mut ws = self.shared.worker_state.lock().unwrap();
                 ws.pending_disable_seq = None;
-                drop(ws);
-                self.shared.backend.set_dimlayer_hbm(true);
+                #[cfg(not(test))]
+                {
+                    // Debounce 60ms so brief authenticate()->screen_off transitions
+                    // when pressing Power never pulse HBM, and SystemUI's Dim Layer
+                    // has already composited before HBM turns on.
+                    ws.pending_dimlayer_arm = Some(Instant::now() + DIMLAYER_ARM_DEBOUNCE);
+                    self.shared.worker_cv.notify_one();
+                }
+                #[cfg(test)]
+                {
+                    drop(ws);
+                    self.shared.backend.set_dimlayer_hbm(true);
+                }
             }
         } else if prev {
+            {
+                let mut ws = self.shared.worker_state.lock().unwrap();
+                ws.pending_dimlayer_arm = None;
+            }
             self.shared.backend.set_dimlayer_hbm(false);
             if !self.shared.finger_down.load(Ordering::Acquire) {
                 let seq = self.shared.touch_seq.fetch_add(1, Ordering::AcqRel) + 1;

@@ -58,6 +58,7 @@ pub struct SessionInner {
     lockout: Arc<LockoutTracker>,
     udfps: Arc<UdfpsController>,
     closed: AtomicBool,
+    auth_active: AtomicBool,
     last_screen_state: AtomicI32,
     enumerate_state: Mutex<EnumerateState>,
     enumerate_cv: Condvar,
@@ -85,6 +86,7 @@ impl SessionInner {
             lockout,
             udfps,
             closed: AtomicBool::new(false),
+            auth_active: AtomicBool::new(false),
             last_screen_state: AtomicI32::new(-1),
             enumerate_state: Mutex::new(EnumerateState::default()),
             enumerate_cv: Condvar::new(),
@@ -117,6 +119,7 @@ impl SessionInner {
         if self.closed.swap(true, Ordering::AcqRel) {
             return Ok(());
         }
+        self.auth_active.store(false, Ordering::Release);
         self.udfps.set_finger_down(false);
         self.udfps.set_enroll_hbm(false);
         self.lockout.abort_timer();
@@ -132,6 +135,7 @@ impl SessionInner {
     }
 
     pub fn cancel_internal(&self) -> BinderResult<()> {
+        self.auth_active.store(false, Ordering::Release);
         self.udfps.set_finger_down(false);
         self.udfps.set_enroll_hbm(false);
         let ret = self.device.cancel();
@@ -157,6 +161,11 @@ impl SessionInner {
         if prev != state as i32 {
             let rc = self.device.set_screen_state(state);
             debug!("set_screen_state({state}) -> {rc}");
+            if state == GOODIX_SCREEN_OFF {
+                self.udfps.set_dimlayer_hbm(false);
+            } else if self.auth_active.load(Ordering::Acquire) {
+                self.udfps.set_dimlayer_hbm(true);
+            }
         }
     }
 
@@ -206,6 +215,7 @@ impl SessionInner {
                     let (err, vendor_code) = vendor_error_filter(msg.data.error);
                     debug!("onError({err:?}, {vendor_code})");
                     let _ = self.cb.onError(err, vendor_code);
+                    self.auth_active.store(false, Ordering::Release);
                     self.udfps.set_finger_down(false);
                     self.udfps.set_enroll_hbm(false);
                 }
@@ -248,6 +258,7 @@ impl SessionInner {
                         a.finger.fid, a.finger.gid
                     );
                     if a.finger.fid != 0 {
+                        self.auth_active.store(false, Ordering::Release);
                         self.udfps.log_auth_latency(true, a.finger.fid);
                         self.udfps.set_dimlayer_hbm(false);
                         let hat = legacy_to_aidl(&a.hat);
@@ -426,7 +437,14 @@ impl ISession for SessionBinder {
             .authenticate(operation_id as u64, self.inner.user_id as u32);
         if err != 0 {
             error!("authenticate failed: {err}");
+            self.inner.auth_active.store(false, Ordering::Release);
+            self.inner.udfps.set_dimlayer_hbm(false);
             let _ = self.inner.cb.onError(Error::UNABLE_TO_PROCESS, err);
+        } else {
+            self.inner.auth_active.store(true, Ordering::Release);
+            if self.inner.last_screen_state.load(Ordering::Acquire) != GOODIX_SCREEN_OFF as i32 {
+                self.inner.udfps.set_dimlayer_hbm(true);
+            }
         }
         Ok(self.inner.make_cancellation_signal())
     }
