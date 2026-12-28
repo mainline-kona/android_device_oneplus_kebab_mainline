@@ -11,9 +11,9 @@ FIRMWARE_PATH ?= device/oneplus/kebab_mainline-firmware
 # optional sensors-hal_mainline module.
 TARGET_SENSORS_HAL := mainline
 
-# Vibrator: AAC RichTap X-axis LRA AIDL HAL over AW8697 /dev/awinic_haptic
-# via hardware/oplus/aidl/vibrator/richtap (replaces optional vibrator-hal_mainline APEX).
-TARGET_VIBRATOR_HAL := richtap
+# Vibrator: Rust AIDL V4 EV_FF 12 kHz RTP HAL over AW8697 /dev/input/eventX
+# via hardware/mainline/common/interfaces/vibrator/mainline-rs.
+TARGET_VIBRATOR_HAL := mainline-rs
 
 # Power: QTI Power HAL (AIDL v6 + Laminar)
 TARGET_POWER_HAL := none
@@ -237,12 +237,12 @@ PRODUCT_COPY_FILES += \
     $(FIRMWARE_PATH)/qtee/lib64/libqcbor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libqcbor.so \
     $(FIRMWARE_PATH)/qtee/lib64/libspcom.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libspcom.so
 
-# Vibrator: AAC RichTap X-axis LRA AIDL HAL (hardware/oplus/aidl/vibrator/richtap)
+# Vibrator: Rust AIDL V4 EV_FF 12 kHz RTP HAL (hardware/mainline/common)
 PRODUCT_PACKAGES += \
-    android.hardware.vibrator.service.oplus-richtap \
-    libaacvibrator
+    android.hardware.vibrator-service.mainline-rs
 
-$(call soong_config_set_bool,OPLUS_LINEAGE_VIBRATOR_HAL,USES_OPLUS_AWINIC,true)
+PRODUCT_COPY_FILES += \
+    vendor/qcom/opensource/vibrator/excluded-input-devices.xml:$(TARGET_COPY_OUT_VENDOR)/etc/excluded-input-devices.xml
 
 # Display: Stock OnePlus 8T DisplayDeviceConfig (nits curve + native Android HBM > 8000 lux / HDR)
 # Mainline drmfb reports StablePhysical{id=0, port=0} ("local:0"), so install the stock
