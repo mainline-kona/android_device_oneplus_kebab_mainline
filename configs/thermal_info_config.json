@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "device": "kebab_mainline",
+  "monitor": {
+    "idle_interval_ms": 30000,
+    "warm_interval_ms": 2000,
+    "throttling_interval_ms": 1000,
+    "warm_margin_c": 3.0
+  },
+  "forecast": {
+    "max_seconds": 60,
+    "window_seconds": 120,
+    "rc_tau_seconds": 90.0,
+    "min_slope_c_per_s": -0.15,
+    "max_slope_c_per_s": 0.35
+  },
+  "virtual_skin": {
+    "name": "VIRTUAL-SKIN",
+    "hysteresis_c": 1.5,
+    "hot_thresholds": [null, 38.0, 41.0, 44.0, 47.0, 51.0, 58.0],
+    "cold_thresholds": [null, null, null, null, null, null, null],
+    "clamp_min_sensor": "skin-thermal",
+    "components": [
+      { "sensor": "skin-thermal", "weight": 0.55 },
+      { "sensor": "skin-pm8150-thermal", "weight": 0.25 },
+      { "sensor": "skin-msm-thermal", "weight": 0.20 }
+    ]
+  },
+  "sensor_overrides": [
+    {
+      "match_exact": "skin-thermal",
+      "sensor_type": "SKIN",
+      "hysteresis_c": 1.5,
+      "hot_thresholds": [null, 39.0, 43.0, 46.0, 48.0, 52.0, 60.0]
+    },
+    {
+      "match_exact": "skin-pm8150-thermal",
+      "sensor_type": "SKIN",
+      "hysteresis_c": 1.5,
+      "hot_thresholds": [null, 43.0, 47.0, 51.0, 55.0, 60.0, 70.0]
+    },
+    {
+      "match_exact": "skin-msm-thermal",
+      "sensor_type": "SKIN",
+      "hysteresis_c": 2.0,
+      "hot_thresholds": [null, 48.0, 54.0, 60.0, 63.0, 65.0, 75.0]
+    },
+    {
+      "match_prefix": "bq28z",
+      "sensor_type": "BATTERY",
+      "hysteresis_c": 1.0,
+      "hot_thresholds": [null, 40.0, 43.0, 45.0, 48.0, 52.0, 60.0],
+      "cold_thresholds": [null, 10.0, 5.0, 0.0, -5.0, -15.0, -20.0]
+    },
+    {
+      "match_exact": "conn-thermal",
+      "sensor_type": "USB_PORT",
+      "hysteresis_c": 2.0,
+      "hot_thresholds": [null, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0]
+    },
+    {
+      "match_exact": "usb-supp-thermal",
+      "sensor_type": "USB_PORT",
+      "hysteresis_c": 2.0,
+      "hot_thresholds": [null, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0]
+    },
+    {
+      "match_exact": "cam-flash-thermal",
+      "sensor_type": "FLASHLIGHT",
+      "hysteresis_c": 2.0,
+      "hot_thresholds": [null, null, null, 65.0, 75.0, 85.0, 95.0]
+    },
+    {
+      "match_exact": "camera-thermal",
+      "sensor_type": "CAMERA",
+      "hysteresis_c": 2.0,
+      "hot_thresholds": [null, null, null, 90.0, 95.0, 105.0, 110.0]
+    },
+    {
+      "match_exact": "pa2-thermal",
+      "sensor_type": "POWER_AMPLIFIER",
+      "hysteresis_c": 2.0,
+      "hot_thresholds": [null, null, null, 65.0, 75.0, 85.0, 95.0]
+    },
+    {
+      "match_exact": "wlan-thermal",
+      "sensor_type": "WIFI",
+      "hysteresis_c": 2.0,
+      "hot_thresholds": [null, null, null, 90.0, 95.0, 105.0, 110.0]
+    }
+  ]
+}

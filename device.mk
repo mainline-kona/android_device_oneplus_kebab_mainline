@@ -125,9 +125,12 @@ PRODUCT_PACKAGES += \
     android.hardware.gnss-service.kona \
     kona-gnss
 
-# Thermal: AIDL v3 HAL backed by mainline /sys/class/thermal
+# Thermal: Rust AIDL v3 event-driven HAL (hardware/mainline/common/interfaces/thermal/mainline-rs)
 PRODUCT_PACKAGES += \
-    android.hardware.thermal-service.mainline
+    android.hardware.thermal-service.mainline-rs
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/thermal_info_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal_info_config.json
 
 # Health: AIDL v5 HAL (2S bq28z610 normalization, SOH, MP2650 policy, UFS health)
 # + LineageOS Charging Control (true bypass charging via MP2650 CHG_EN=0)
