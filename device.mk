@@ -101,6 +101,7 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.software.vulkan.deqp.level-2026-03-01.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.vulkan.deqp.level.xml
 
 PRODUCT_SOONG_NAMESPACES += \
+    hardware/mainline/oneplus \
     hardware/qcom-caf/bootctrl
 
 # Audio
@@ -237,7 +238,7 @@ PRODUCT_COPY_FILES += \
     $(FIRMWARE_PATH)/qtee/lib64/libqcbor.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libqcbor.so \
     $(FIRMWARE_PATH)/qtee/lib64/libspcom.so:$(TARGET_COPY_OUT_VENDOR)/lib64/libspcom.so
 
-# Vibrator: Rust AIDL V4 EV_FF 12 kHz RTP HAL (hardware/mainline/common)
+# Vibrator: Rust AIDL V4 EV_FF 12 kHz RTP HAL (hardware/mainline/oneplus)
 PRODUCT_PACKAGES += \
     android.hardware.vibrator-service.mainline-rs
 
@@ -265,7 +266,7 @@ $(call soong_config_set_bool,OPLUS_LINEAGE_LIVEDISPLAY_HAL,ENABLE_SE,false)
 PRODUCT_PACKAGES += \
     vendor.lineage.touch-service.oplus
 
-$(call soong_config_set,OPLUS_LINEAGE_TOUCH_HAL,INCLUDE_DIR,$(DEVICE_PATH)/touch/include)
+$(call soong_config_set,OPLUS_LINEAGE_TOUCH_HAL,INCLUDE_DIR,hardware/mainline/oneplus/touch/include)
 $(call soong_config_set_bool,OPLUS_LINEAGE_TOUCH_HAL,ENABLE_GM,false)
 $(call soong_config_set_bool,OPLUS_LINEAGE_TOUCH_HAL,ENABLE_HTPR,true)
 $(call soong_config_set_bool,OPLUS_LINEAGE_TOUCH_HAL,ENABLE_TG,true)
