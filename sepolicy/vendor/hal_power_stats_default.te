@@ -1,0 +1,10 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+allow hal_power_stats_default sysfs:dir r_dir_perms;
+allow hal_power_stats_default sysfs:lnk_file r_file_perms;
+r_dir_file(hal_power_stats_default, sysfs_devices_system_cpu)
+r_dir_file(hal_power_stats_default, vendor_sysfs_devfreq)
+r_dir_file(hal_power_stats_default, vendor_sysfs_qcom_stats)

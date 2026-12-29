@@ -132,6 +132,13 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/thermal_info_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal_info_config.json
 
+# PowerStats: Rust AIDL v2 zero-polling HAL (hardware/mainline/common/interfaces/power/stats/mainline-rs)
+PRODUCT_PACKAGES += \
+    android.hardware.power.stats-service.mainline-rs
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/configs/power_stats_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/power_stats_config.json
+
 # Health: AIDL v5 HAL (2S bq28z610 normalization, SOH, MP2650 policy, UFS health)
 # + LineageOS Charging Control (true bypass charging via MP2650 CHG_EN=0)
 PRODUCT_PACKAGES += \

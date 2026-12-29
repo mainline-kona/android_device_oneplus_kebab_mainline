@@ -84,9 +84,12 @@ genfscon sysfs /devices/platform/soc@0/1c10000.pcie/pci0002:00/0002:00:00.0/0002
 # Linux thermal framework sysfs (/sys/devices/virtual/thermal)
 genfscon sysfs /devices/virtual/thermal	u:object_r:sysfs_thermal:s0
 
-# GPU & UFS devfreq sysfs (Power HAL / Laminar)
+# GPU & UFS devfreq sysfs (Power HAL / Laminar / PowerStats HAL)
 genfscon sysfs /devices/platform/soc@0/1d84000.ufshc/devfreq/1d84000.ufshc	u:object_r:vendor_sysfs_devfreq:s0
 genfscon sysfs /devices/platform/soc@0/3d00000.gpu/devfreq/3d00000.gpu	u:object_r:vendor_sysfs_devfreq:s0
+
+# Qualcomm RPMh / SMEM sleep stats sysfs (PowerStats HAL)
+genfscon sysfs /devices/platform/soc@0/c3f0000.sram	u:object_r:vendor_sysfs_qcom_stats:s0
 
 # Bringup /proc/last_kmsg
 genfscon proc /last_kmsg	u:object_r:vendor_proc_last_kmsg:s0

@@ -15,5 +15,6 @@ type vendor_sysfs_devicetree_soc, fs_type, sysfs_type;
 type vendor_sysfs_firmware_path, fs_type, sysfs_type;
 type vendor_sysfs_kgsl, fs_type, sysfs_type;
 type vendor_sysfs_kgsl_gpuclk, fs_type, sysfs_type;
+type vendor_sysfs_qcom_stats, fs_type, sysfs_type;
 type vendor_sysfs_ufs, fs_type, sysfs_type;
 type vendor_sysfs_usb_supply, fs_type, sysfs_type;
