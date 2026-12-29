@@ -105,3 +105,7 @@ vendor.camera.aux.packagelist=org.lineageos.aperture,com.agc.ncam92,com.agc.gcam
 
 # Video codec: enable zero-copy 8-bit UBWC (V4L2_PIX_FMT_QC08C) decode output
 ro.vendor.v4l2_codec2.decoder.enable_ubwc=true
+
+# Built-in speaker excursion & peak protection (TFA9874 open-loop safety net)
+vendor.audio.mainline.speaker.hpf_hz=180
+vendor.audio.mainline.speaker.limiter_db=-1.5
